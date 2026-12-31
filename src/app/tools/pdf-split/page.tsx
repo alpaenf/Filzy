@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PdfSplitPage() {
   return (
     <ToolPageLayout
+      toolId="pdf-split"
       title="Split PDF"
       description="Split a PDF into individual pages or custom page ranges. Download as a ZIP archive. 100% client-side."
       icon={<Scissors className="w-7 h-7 text-white" strokeWidth={1.75} />}

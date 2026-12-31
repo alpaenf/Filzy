@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PdfCompressPage() {
   return (
     <ToolPageLayout
+      toolId="pdf-compress"
       title="Compress PDF"
       description="Reduce PDF file size by removing metadata and optimizing object streams. All processing happens locally in your browser."
       icon={<Archive className="w-7 h-7 text-white" strokeWidth={1.75} />}

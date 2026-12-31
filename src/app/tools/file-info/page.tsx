@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function FileInfoPage() {
   return (
     <ToolPageLayout
+      toolId="file-info"
       title="File Info & Size Converter"
       description="View detailed metadata for any file and convert between file size units (B, KB, MB, GB, TB) instantly."
       icon={<BarChart3 className="w-7 h-7 text-white" strokeWidth={1.75} />}

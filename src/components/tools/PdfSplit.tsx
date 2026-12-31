@@ -9,10 +9,13 @@ import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type SplitMode = "all" | "range";
 
 export default function PdfSplitTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [pdf, setPdf] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [mode, setMode] = useState<SplitMode>("all");
@@ -102,7 +105,12 @@ export default function PdfSplitTool() {
 
   return (
     <div className="space-y-6">
-      <DropZone onFiles={handleFiles} accept=".pdf,application/pdf" label="Drop a PDF file" sublabel="One file at a time" />
+      <DropZone
+        onFiles={handleFiles}
+        accept=".pdf,application/pdf"
+        label={isId ? "Lepaskan file PDF di sini" : "Drop a PDF file"}
+        sublabel={isId ? "Satu file per proses" : "One file at a time"}
+      />
 
       <AnimatePresence>
         {pdf && (
@@ -114,59 +122,80 @@ export default function PdfSplitTool() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">{pdf.name}</p>
-                <p className="text-xs text-gray-400">{formatFileSize(pdf.size)} · {pageCount} pages</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {formatFileSize(pdf.size)} · {pageCount} {isId ? "halaman" : "pages"}
+                </p>
               </div>
             </div>
 
             {/* Mode selection */}
             <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
-              <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-4">Split Mode</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-4">
+                {isId ? "Mode Pemisahan" : "Split Mode"}
+              </p>
               <div className="flex gap-3 mb-4">
                 {(["all", "range"] as SplitMode[]).map((m) => (
                   <button
                     key={m}
+                    type="button"
                     onClick={() => setMode(m)}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                    className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
                       mode === m
-                        ? "bg-gradient-to-r from-orange-400 to-amber-500 text-white shadow-md"
-                        : "bg-slate-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                        ? "bg-cyan-700 text-white dark:bg-cyan-400 dark:text-cyan-950"
+                        : "bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-slate-300"
                     }`}
                   >
-                    {m === "all" ? "Split All Pages" : "Custom Range"}
+                    {m === "all"
+                      ? isId ? "Pisah Semua Halaman" : "Split All Pages"
+                      : isId ? "Rentang Kustom" : "Custom Range"}
                   </button>
                 ))}
               </div>
 
               {mode === "range" && (
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-                    Page ranges (e.g. <code className="text-orange-500">1-3,5,7-9</code>)
+                  <label htmlFor="pdf-split-ranges" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    {isId ? "Rentang halaman (mis." : "Page ranges (e.g."}{" "}
+                    <code className="text-cyan-700 dark:text-cyan-400">1-3,5,7-9</code>)
                   </label>
                   <input
+                    id="pdf-split-ranges"
                     type="text"
                     value={rangeInput}
                     onChange={(e) => setRangeInput(e.target.value)}
                     placeholder="1-3, 5, 7-9"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-base sm:text-sm text-slate-900 dark:text-slate-100"
                   />
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">Separate ranges with commas. Each range becomes a separate PDF in a ZIP archive.</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5">
+                    {isId
+                      ? "Pisahkan rentang dengan koma. Tiap rentang menjadi satu PDF di dalam ZIP."
+                      : "Separate ranges with commas. Each range becomes a separate PDF in a ZIP archive."}
+                  </p>
                 </div>
               )}
             </div>
 
-            {status === "processing" && <ProgressBar value={progress} label="Splitting PDF..." />}
+            {status === "processing" && (
+              <ProgressBar value={progress} label={isId ? "Memisahkan PDF..." : "Splitting PDF..."} />
+            )}
 
             {status === "done" ? (
-              <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Split complete. ZIP file downloaded.
+              <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 font-medium">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {isId ? "Pemisahan selesai. File ZIP sudah diunduh." : "Split complete. ZIP file downloaded."}
               </p>
             ) : (
               <Button onClick={split} loading={status === "processing"} icon={<Scissors className="w-4 h-4" />}>
-                Split PDF
+                {isId ? "Pisah PDF" : "Split PDF"}
               </Button>
             )}
-            {status === "error" && <p className="text-sm text-red-500">Split failed. Make sure the PDF is not encrypted and page ranges are valid.</p>}
+            {status === "error" && (
+              <p className="text-sm text-red-700 dark:text-red-400">
+                {isId
+                  ? "Gagal memisahkan. Pastikan PDF tidak terenkripsi dan rentang halaman valid."
+                  : "Split failed. Make sure the PDF is not encrypted and page ranges are valid."}
+              </p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

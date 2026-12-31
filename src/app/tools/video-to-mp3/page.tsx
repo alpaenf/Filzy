@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function VideoToMp3Page() {
   return (
     <ToolPageLayout
+      toolId="video-to-mp3"
       title="Video to MP3"
       description="Extract audio from MP4, WebM, or MOV videos as MP3. Choose bitrate and process multiple files in your browser."
       icon={<Music className="w-7 h-7 text-white" strokeWidth={1.75} />}

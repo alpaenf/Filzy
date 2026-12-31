@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PptToPdfPage() {
   return (
     <ToolPageLayout
+      toolId="ppt-to-pdf"
       title="PPT to PDF"
       description="Convert PowerPoint (.pptx) presentations into PDF files. Each slide becomes a page, processed in your browser."
       icon={<Layers className="w-7 h-7 text-white" strokeWidth={1.75} />}

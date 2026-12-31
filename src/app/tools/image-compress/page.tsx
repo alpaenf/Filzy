@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function ImageCompressPage() {
   return (
     <ToolPageLayout
+      toolId="image-compress"
       title="Compress & Resize Images"
       description="Reduce image file size while preserving quality. Supports JPG, PNG, and WEBP. Processed entirely in your browser."
       icon={<Minimize2 className="w-7 h-7 text-white" strokeWidth={1.75} />}

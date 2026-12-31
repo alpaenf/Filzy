@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PdfToWordPage() {
   return (
     <ToolPageLayout
+      toolId="pdf-to-word"
       title="PDF to Word"
       description="Extract text from PDF and convert to an editable .docx file locally in your browser with no uploads."
       icon={<FileText className="w-7 h-7 text-white" strokeWidth={1.75} />}

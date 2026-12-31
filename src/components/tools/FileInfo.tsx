@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Info } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import { formatFileSize, getFileExtension } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FileDetails {
   file: File;
@@ -25,6 +26,8 @@ function sizeInUnit(bytes: number, unit: string): string {
 }
 
 export default function FileInfoTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [files, setFiles] = useState<FileDetails[]>([]);
   const [inputValue, setInputValue] = useState("1");
   const [fromUnit, setFromUnit] = useState("MB");
@@ -78,7 +81,9 @@ export default function FileInfoTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
           <Info className="w-4 h-4 text-emerald-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">File Size Unit Converter</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Konverter Satuan Ukuran File" : "File Size Unit Converter"}
+          </h2>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -109,10 +114,12 @@ export default function FileInfoTool() {
 
         {/* Reference table */}
         <div className="mt-4 pt-4 border-t border-slate-100 dark:border-gray-800">
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Quick reference</p>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            {isId ? "Referensi cepat" : "Quick reference"}
+          </p>
           <div className="flex flex-wrap gap-2">
             {[["1 KB", 1024], ["1 MB", 1024 * 1024], ["1 GB", 1024 ** 3]].map(([label, bytes]) => (
-              <span key={label as string} className="text-xs px-2.5 py-1 bg-slate-100 dark:bg-gray-800 rounded-lg text-gray-600 dark:text-gray-300">
+              <span key={label as string} className="text-xs px-2.5 py-1 bg-slate-100 dark:bg-gray-800 rounded-lg text-slate-700 dark:text-slate-300">
                 {label as string} = {(bytes as number).toLocaleString()} bytes
               </span>
             ))}
@@ -121,7 +128,12 @@ export default function FileInfoTool() {
       </div>
 
       {/* File Info */}
-      <DropZone onFiles={handleFiles} multiple label="Drop files to inspect" sublabel="View detailed metadata for any file type" />
+      <DropZone
+        onFiles={handleFiles}
+        multiple
+        label={isId ? "Lepaskan file untuk diperiksa" : "Drop files to inspect"}
+        sublabel={isId ? "Lihat metadata lengkap untuk semua jenis file" : "View detailed metadata for any file type"}
+      />
 
       <AnimatePresence>
         {files.map((detail, index) => (
@@ -139,7 +151,7 @@ export default function FileInfoTool() {
               </div>
               <button
                 type="button"
-                aria-label={`Remove ${detail.file.name}`}
+                aria-label={`${isId ? "Hapus" : "Remove"} ${detail.file.name}`}
                 onClick={() => remove(index)}
                 className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 transition-colors shrink-0"
               >
@@ -149,16 +161,16 @@ export default function FileInfoTool() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {[
-                { label: "Extension", value: detail.extension.toUpperCase() || "-" },
-                { label: "MIME Type", value: detail.mimeType || "unknown" },
-                { label: "Size (bytes)", value: detail.file.size.toLocaleString() },
-                { label: "Size (KB)", value: sizeInUnit(detail.file.size, "KB") + " KB" },
-                { label: "Size (MB)", value: sizeInUnit(detail.file.size, "MB") + " MB" },
-                { label: "Last Modified", value: detail.lastModified.toLocaleDateString() },
+                { label: isId ? "Ekstensi" : "Extension", value: detail.extension.toUpperCase() || "-" },
+                { label: isId ? "Tipe MIME" : "MIME Type", value: detail.mimeType || (isId ? "tidak diketahui" : "unknown") },
+                { label: isId ? "Ukuran (byte)" : "Size (bytes)", value: detail.file.size.toLocaleString() },
+                { label: isId ? "Ukuran (KB)" : "Size (KB)", value: sizeInUnit(detail.file.size, "KB") + " KB" },
+                { label: isId ? "Ukuran (MB)" : "Size (MB)", value: sizeInUnit(detail.file.size, "MB") + " MB" },
+                { label: isId ? "Terakhir Diubah" : "Last Modified", value: detail.lastModified.toLocaleDateString() },
                 ...(detail.dimensions ? [
-                  { label: "Width", value: `${detail.dimensions.width}px` },
-                  { label: "Height", value: `${detail.dimensions.height}px` },
-                  { label: "Megapixels", value: `${((detail.dimensions.width * detail.dimensions.height) / 1_000_000).toFixed(1)} MP` },
+                  { label: isId ? "Lebar" : "Width", value: `${detail.dimensions.width}px` },
+                  { label: isId ? "Tinggi" : "Height", value: `${detail.dimensions.height}px` },
+                  { label: isId ? "Megapiksel" : "Megapixels", value: `${((detail.dimensions.width * detail.dimensions.height) / 1_000_000).toFixed(1)} MP` },
                 ] : []),
               ].map(({ label, value }) => (
                 <div key={label} className="p-3 rounded-xl bg-slate-50 dark:bg-gray-800">

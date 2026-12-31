@@ -7,6 +7,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BgRemovalItem {
   original: File;
@@ -20,6 +21,8 @@ interface BgRemovalItem {
 }
 
 export default function RemoveBgTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [items, setItems] = useState<BgRemovalItem[]>([]);
   const [modelLoaded, setModelLoaded] = useState(false);
   const modelLoadingRef = useRef(false);
@@ -67,7 +70,9 @@ export default function RemoveBgTool() {
               ...item,
               status: modelLoaded ? "processing" : "loading-model",
               progress: 4,
-              stageLabel: modelLoaded ? "Preparing image..." : "Initializing runtime...",
+              stageLabel: modelLoaded
+                ? isId ? "Menyiapkan gambar..." : "Preparing image..."
+                : isId ? "Menyiapkan runtime..." : "Initializing runtime...",
               errorMsg: undefined,
             }
           : item
@@ -127,7 +132,11 @@ export default function RemoveBgTool() {
             pushProgress(
               mapped,
               assetCount > 1
-                ? `Downloading model assets (${assetCount} files)...`
+                ? isId
+                  ? `Mengunduh aset model (${assetCount} file)...`
+                  : `Downloading model assets (${assetCount} files)...`
+                : isId
+                ? "Mengunduh aset model..."
                 : "Downloading model assets...",
               "loading-model"
             );
@@ -135,20 +144,24 @@ export default function RemoveBgTool() {
           }
 
           if (key === "compute:decode") {
-            pushProgress(64, "Decoding image...", "processing");
+            pushProgress(64, isId ? "Membaca gambar..." : "Decoding image...", "processing");
           } else if (key === "compute:inference") {
-            pushProgress(74, "Detecting subject...", "processing");
+            pushProgress(74, isId ? "Mendeteksi objek utama..." : "Detecting subject...", "processing");
           } else if (key === "compute:mask") {
-            pushProgress(85, "Refining cutout edges...", "processing");
+            pushProgress(85, isId ? "Merapikan tepi potongan..." : "Refining cutout edges...", "processing");
           } else if (key === "compute:encode") {
             const ratio = total > 0 ? current / total : 1;
-            pushProgress(88 + ratio * 5, "Encoding transparent image...", "processing");
+            pushProgress(
+              88 + ratio * 5,
+              isId ? "Menyimpan gambar transparan..." : "Encoding transparent image...",
+              "processing"
+            );
           }
         },
         output: { format: "image/png", quality: 1 },
       });
 
-      pushProgress(95, "Optimizing output as WebP...", "processing");
+      pushProgress(95, isId ? "Mengoptimalkan hasil ke WebP..." : "Optimizing output as WebP...", "processing");
       const resultBlob = await compressToWebP(rawBlob);
 
       setModelLoaded(true);
@@ -180,13 +193,15 @@ export default function RemoveBgTool() {
                 status: "error",
                 progress: 0,
                 stageLabel: undefined,
-                errorMsg: "Processing failed. Make sure you're using a modern browser.",
+                errorMsg: isId
+                  ? "Pemrosesan gagal. Pastikan kamu memakai browser modern."
+                  : "Processing failed. Make sure you're using a modern browser.",
               }
             : item
         )
       );
     }
-  }, [items, modelLoaded]);
+  }, [items, modelLoaded, isId]);
 
   const remove = (index: number) => {
     setItems((prev) => {
@@ -206,9 +221,9 @@ export default function RemoveBgTool() {
     if (item.stageLabel) return item.stageLabel;
     switch (item.status) {
       case "loading-model":
-        return "Loading model assets...";
+        return isId ? "Memuat aset model..." : "Loading model assets...";
       case "processing":
-        return "Removing background...";
+        return isId ? "Menghapus latar belakang..." : "Removing background...";
       default:
         return "";
     }
@@ -220,21 +235,26 @@ export default function RemoveBgTool() {
         <Info className="w-5 h-5 text-cyan-700 dark:text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
           <p className="font-semibold text-slate-900 dark:text-slate-100 mb-0.5">
-            Runs locally after model download
+            {isId ? "Berjalan lokal setelah model diunduh" : "Runs locally after model download"}
           </p>
           <p className="text-slate-600 dark:text-slate-400">
-            Your images stay in this browser tab. On first use, the ONNX model (~50 MB) is fetched from CDN, which may take 30 to 60 seconds.
+            {isId
+              ? "Gambar tetap berada di tab browser ini. Pada pemakaian pertama, model ONNX (~50 MB) diunduh dari CDN dan bisa memakan waktu sekitar 30 sampai 60 detik."
+              : "Your images stay in this browser tab. On first use, the ONNX model (~50 MB) is fetched from CDN, which may take 30 to 60 seconds."}
           </p>
         </div>
       </div>
 
-      {/* DropZone */}
       <DropZone
         onFiles={handleFiles}
         accept="image/*"
         multiple
-        label="Drop images here"
-        sublabel="JPG, PNG, WEBP · Background will be removed automatically"
+        label={isId ? "Lepaskan gambar di sini" : "Drop images here"}
+        sublabel={
+          isId
+            ? "JPG, PNG, WEBP · Latar belakang akan dihapus otomatis"
+            : "JPG, PNG, WEBP · Background will be removed automatically"
+        }
       />
 
       {/* Items */}
@@ -257,8 +277,8 @@ export default function RemoveBgTool() {
                     alt="original"
                     className="w-[72px] h-[72px] sm:w-24 sm:h-24 object-cover rounded-xl border border-slate-200 dark:border-gray-600"
                   />
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[8px] bg-slate-700 text-white px-1.5 py-0.5 rounded-md font-medium whitespace-nowrap">
-                    BEFORE
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] bg-slate-800 text-white px-1.5 py-0.5 rounded font-medium whitespace-nowrap">
+                    {isId ? "SEBELUM" : "BEFORE"}
                   </span>
                 </div>
 
@@ -266,7 +286,7 @@ export default function RemoveBgTool() {
                 {item.resultUrl && (
                   <div className="relative shrink-0">
                     <div
-                      className="w-[72px] h-[72px] sm:w-24 sm:h-24 rounded-xl border-2 border-violet-400 dark:border-violet-500 overflow-hidden"
+                      className="w-[72px] h-[72px] sm:w-24 sm:h-24 rounded-xl border-2 border-cyan-700 dark:border-cyan-400 overflow-hidden"
                       style={{
                         backgroundImage:
                           "repeating-conic-gradient(#e5e7eb 0% 25%, white 0% 50%) 0 0 / 10px 10px",
@@ -274,12 +294,12 @@ export default function RemoveBgTool() {
                     >
                       <img
                         src={item.resultUrl}
-                        alt="result"
+                        alt={isId ? "hasil" : "result"}
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[8px] bg-violet-500 text-white px-1.5 py-0.5 rounded-md font-medium whitespace-nowrap">
-                      AFTER
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] bg-cyan-700 dark:bg-cyan-400 text-white dark:text-cyan-950 px-1.5 py-0.5 rounded font-medium whitespace-nowrap">
+                      {isId ? "SESUDAH" : "AFTER"}
                     </span>
                   </div>
                 )}
@@ -289,7 +309,7 @@ export default function RemoveBgTool() {
               {item.status !== "processing" && item.status !== "loading-model" && (
                 <button
                   type="button"
-                  aria-label={`Remove ${item.original.name}`}
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${item.original.name}`}
                   onClick={() => remove(index)}
                   className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
                 >
@@ -306,7 +326,7 @@ export default function RemoveBgTool() {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
                   {formatFileSize(item.original.size)}{" "}
                   {item.resultBlob && (
-                    <span className="text-violet-500 font-medium ml-1">
+                    <span className="text-cyan-700 dark:text-cyan-400 font-medium ml-1">
                       → {formatFileSize(item.resultBlob.size)} WebP
                     </span>
                   )}
@@ -319,7 +339,9 @@ export default function RemoveBgTool() {
                       label={getStatusLabel(item)}
                       detail={
                         item.status === "loading-model"
-                          ? "First run downloads model once into browser cache"
+                          ? isId
+                            ? "Pemakaian pertama mengunduh model sekali ke cache browser"
+                            : "First run downloads model once into browser cache"
                           : undefined
                       }
                       variant="ai"
@@ -334,7 +356,7 @@ export default function RemoveBgTool() {
                     icon={<Eraser className="w-3.5 h-3.5" />}
                     className="w-full sm:w-auto justify-center"
                   >
-                    Remove Background
+                    {isId ? "Hapus Latar Belakang" : "Remove Background"}
                   </Button>
                 )}
 
@@ -346,7 +368,7 @@ export default function RemoveBgTool() {
                       icon={<Download className="w-3.5 h-3.5" />}
                       className="flex-1 sm:flex-none justify-center"
                     >
-                      Download WebP
+                      {isId ? "Unduh WebP" : "Download WebP"}
                     </Button>
                     <Button
                       size="sm"
@@ -360,16 +382,16 @@ export default function RemoveBgTool() {
                         );
                       }}
                     >
-                      Process Again
+                      {isId ? "Proses Ulang" : "Process Again"}
                     </Button>
                   </div>
                 )}
 
                 {item.status === "error" && (
                   <div className="space-y-2">
-                    <p className="text-xs text-red-500">{item.errorMsg}</p>
+                    <p className="text-xs text-red-700 dark:text-red-400">{item.errorMsg}</p>
                     <Button size="sm" variant="danger" onClick={() => processItem(index)}>
-                      Retry
+                      {isId ? "Coba Lagi" : "Retry"}
                     </Button>
                   </div>
                 )}

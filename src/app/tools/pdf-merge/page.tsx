@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PdfMergePage() {
   return (
     <ToolPageLayout
+      toolId="pdf-merge"
       title="Merge PDF Files"
       description="Combine multiple PDFs into a single document. Reorder files before merging. Processed entirely in your browser."
       icon={<FilePlus2 className="w-7 h-7 text-white" strokeWidth={1.75} />}

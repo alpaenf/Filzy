@@ -8,6 +8,7 @@ import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PdfItem {
   file: File;
@@ -15,6 +16,8 @@ interface PdfItem {
 }
 
 export default function PdfMergeTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [pdfs, setPdfs] = useState<PdfItem[]>([]);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"idle" | "processing" | "done" | "error">("idle");
@@ -89,13 +92,25 @@ export default function PdfMergeTool() {
 
   return (
     <div className="space-y-6">
-      <DropZone onFiles={handleFiles} accept=".pdf,application/pdf" multiple label="Drop PDF files here" sublabel="Multiple files allowed · Will be merged in listed order" />
+      <DropZone
+        onFiles={handleFiles}
+        accept=".pdf,application/pdf"
+        multiple
+        label={isId ? "Lepaskan file PDF di sini" : "Drop PDF files here"}
+        sublabel={
+          isId
+            ? "Bisa banyak file · Digabung sesuai urutan daftar"
+            : "Multiple files allowed · Merged in listed order"
+        }
+      />
 
       <AnimatePresence>
         {pdfs.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {pdfs.length} PDF{pdfs.length !== 1 ? "s" : ""}, use the up/down buttons to reorder
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {isId
+                ? `${pdfs.length} PDF, gunakan tombol naik/turun untuk mengatur urutan`
+                : `${pdfs.length} PDF${pdfs.length !== 1 ? "s" : ""}, use the up/down buttons to reorder`}
             </p>
 
             {pdfs.map((item, index) => (
@@ -135,7 +150,7 @@ export default function PdfMergeTool() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{item.file.name}</p>
                   <p className="text-xs text-gray-400">
-                    {formatFileSize(item.file.size)}{item.pageCount ? ` · ${item.pageCount} pages` : ""}
+                    {formatFileSize(item.file.size)}{item.pageCount ? ` · ${item.pageCount} ${isId ? "halaman" : "pages"}` : ""}
                   </p>
                 </div>
                 <button
@@ -150,7 +165,9 @@ export default function PdfMergeTool() {
             ))}
 
             <div className="pt-2">
-              {status === "processing" && <ProgressBar value={progress} label="Merging PDFs..." className="mb-4" />}
+              {status === "processing" && (
+                <ProgressBar value={progress} label={isId ? "Menggabungkan PDF..." : "Merging PDFs..."} className="mb-4" />
+              )}
 
               {status !== "done" ? (
                 <Button
@@ -159,25 +176,28 @@ export default function PdfMergeTool() {
                   disabled={pdfs.length < 2}
                   icon={<GripVertical className="w-4 h-4" />}
                 >
-                  Merge {pdfs.length} PDFs
+                  {isId ? `Gabung ${pdfs.length} PDF` : `Merge ${pdfs.length} PDFs`}
                 </Button>
               ) : (
                 <div className="flex gap-3 flex-wrap items-center">
-                  <div className="flex-1 flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    Merged successfully{resultBlob ? ` (${formatFileSize(resultBlob.size)})` : ""}
+                  <div className="flex-1 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 font-medium">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {isId ? "Berhasil digabung" : "Merged successfully"}
+                    {resultBlob ? ` (${formatFileSize(resultBlob.size)})` : ""}
                   </div>
                   <Button
                     onClick={() => resultBlob && downloadBlob(resultBlob, "merged.pdf")}
                     icon={<Download className="w-4 h-4" />}
                   >
-                    Download Merged PDF
+                    {isId ? "Unduh PDF Gabungan" : "Download Merged PDF"}
                   </Button>
                 </div>
               )}
 
               {status === "error" && (
-                <p className="text-sm text-red-500 mt-2">Merge failed. Make sure your PDFs are not encrypted.</p>
+                <p className="text-sm text-red-700 dark:text-red-400 mt-2">
+                  {isId ? "Gagal menggabung. Pastikan PDF tidak terenkripsi." : "Merge failed. Make sure your PDFs are not encrypted."}
+                </p>
               )}
             </div>
           </motion.div>

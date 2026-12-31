@@ -6,6 +6,7 @@ import { X, ChevronUp, ChevronDown, FileDown, Loader2, Plus } from "lucide-react
 import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type PageSize = "a4" | "letter" | "fit";
 type Orientation = "portrait" | "landscape";
@@ -76,6 +77,8 @@ const PAGE_SIZES: Record<PageSize, [number, number]> = {
 };
 
 export default function ImageToPdfTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [images, setImages] = useState<ImageItem[]>([]);
   const [pageSize, setPageSize] = useState<PageSize>("a4");
   const [orientation, setOrientation] = useState<Orientation>("portrait");
@@ -175,7 +178,7 @@ export default function ImageToPdfTool() {
       downloadBlob(new Blob([pdfBytes.buffer as ArrayBuffer], { type: "application/pdf" }), "images-to-pdf.pdf");
     } catch (err) {
       console.error(err);
-      alert("Conversion failed. Please try again.");
+      alert(isId ? "Konversi gagal. Silakan coba lagi." : "Conversion failed. Please try again.");
     } finally {
       setConverting(false);
     }
@@ -186,37 +189,38 @@ export default function ImageToPdfTool() {
       {/* Settings */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-gray-800/50 border border-slate-200 dark:border-gray-700">
         <div>
-          <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
-            Page Size
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
+            {isId ? "Ukuran Halaman" : "Page Size"}
           </label>
           <select
             value={pageSize}
             onChange={(e) => setPageSize(e.target.value as PageSize)}
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+            className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-slate-900 dark:text-slate-100"
           >
             <option value="a4">A4</option>
             <option value="letter">Letter</option>
-            <option value="fit">Fit to Image</option>
+            <option value="fit">{isId ? "Sesuaikan Gambar" : "Fit to Image"}</option>
           </select>
         </div>
 
         {pageSize !== "fit" && (
           <div>
-            <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
-              Orientation
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
+              {isId ? "Orientasi" : "Orientation"}
             </label>
             <div className="flex gap-2">
               {(["portrait", "landscape"] as Orientation[]).map((o) => (
                 <button
                   key={o}
+                  type="button"
                   onClick={() => setOrientation(o)}
-                  className={`flex-1 py-2 text-sm rounded-xl border font-medium transition-colors capitalize ${
+                  className={`flex-1 py-2 text-sm rounded-lg border font-medium transition-colors ${
                     orientation === o
-                      ? "bg-sky-500 border-sky-500 text-white"
-                      : "border-slate-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-sky-400"
+                      ? "bg-cyan-700 border-cyan-700 text-white dark:bg-cyan-400 dark:border-cyan-400 dark:text-cyan-950"
+                      : "border-slate-300 dark:border-gray-600 text-slate-700 dark:text-slate-300 hover:border-cyan-700 dark:hover:border-cyan-400"
                   }`}
                 >
-                  {o}
+                  {o === "portrait" ? (isId ? "Potret" : "Portrait") : (isId ? "Lanskap" : "Landscape")}
                 </button>
               ))}
             </div>
@@ -224,7 +228,7 @@ export default function ImageToPdfTool() {
         )}
 
         <div>
-          <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
             Margin: {margin}px
           </label>
           <input
@@ -233,7 +237,7 @@ export default function ImageToPdfTool() {
             max={60}
             value={margin}
             onChange={(e) => setMargin(Number(e.target.value))}
-            className="w-full accent-sky-500"
+            className="w-full accent-cyan-700 dark:accent-cyan-400"
           />
         </div>
       </div>
@@ -244,8 +248,12 @@ export default function ImageToPdfTool() {
           onFiles={handleFiles}
           accept="image/*"
           multiple
-          label="Drop images here"
-          sublabel="JPG, PNG, WEBP · Bisa lebih dari 1 · Setiap gambar jadi 1 halaman di PDF"
+          label={isId ? "Lepaskan gambar di sini" : "Drop images here"}
+          sublabel={
+            isId
+              ? "JPG, PNG, WEBP · Bisa lebih dari 1 · Setiap gambar jadi 1 halaman di PDF"
+              : "JPG, PNG, WEBP · Multiple files allowed · One image per PDF page"
+          }
         />
       ) : null}
 
@@ -258,7 +266,9 @@ export default function ImageToPdfTool() {
             className="space-y-2"
           >
             <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-              {images.length} gambar · {images.length} halaman di PDF
+              {isId
+                ? `${images.length} gambar · ${images.length} halaman di PDF`
+                : `${images.length} image${images.length !== 1 ? "s" : ""} · ${images.length} PDF page${images.length !== 1 ? "s" : ""}`}
             </p>
 
             {images.map((item, index) => (
@@ -319,8 +329,8 @@ export default function ImageToPdfTool() {
                 onClick={() => addMoreRef.current?.click()}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border border-dashed border-cyan-400 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-950/30 transition-colors"
               >
-                <Plus className="w-4 h-4" />
-                Tambah Gambar
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {isId ? "Tambah Gambar" : "Add Images"}
               </button>
               <Button
                 onClick={convert}
@@ -328,7 +338,11 @@ export default function ImageToPdfTool() {
                 icon={converting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
                 className="flex-1 sm:flex-none justify-center"
               >
-                {converting ? "Membuat PDF..." : `Konversi ${images.length} Gambar ke PDF`}
+                {converting
+                  ? isId ? "Membuat PDF..." : "Creating PDF..."
+                  : isId
+                  ? `Konversi ${images.length} Gambar ke PDF`
+                  : `Convert ${images.length} Image${images.length !== 1 ? "s" : ""} to PDF`}
               </Button>
             </div>
           </motion.div>

@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { Translations } from "@/lib/i18n";
+
+export type ToolId = keyof Translations["tools"]["items"];
 
 interface ToolPageLayoutProps {
+  toolId?: ToolId;
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -13,12 +17,16 @@ interface ToolPageLayoutProps {
 }
 
 export default function ToolPageLayout({
+  toolId,
   title,
   description,
   icon,
   children,
 }: ToolPageLayoutProps) {
   const { t } = useLanguage();
+  const localized = toolId ? t.tools.items[toolId] : null;
+  const displayTitle = localized ? localized.title : title;
+  const displayDescription = localized ? localized.description : description;
 
   return (
     <div className="bg-slate-50 dark:bg-gray-950">
@@ -37,9 +45,11 @@ export default function ToolPageLayout({
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 mb-1.5">
-              {title}
+              {displayTitle}
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>
+            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+              {displayDescription}
+            </p>
           </div>
         </header>
 

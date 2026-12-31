@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function ImageConvertPage() {
   return (
     <ToolPageLayout
+      toolId="image-convert"
       title="Convert Image Format"
       description="Convert between JPG, PNG, and WEBP formats. All processing happens locally in your browser."
       icon={<ArrowLeftRight className="w-7 h-7 text-white" strokeWidth={1.75} />}

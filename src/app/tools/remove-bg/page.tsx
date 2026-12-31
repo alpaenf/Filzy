@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function RemoveBgPage() {
   return (
     <ToolPageLayout
+      toolId="remove-bg"
       title="Remove Background"
       description="Remove image backgrounds in your browser with an ONNX model downloaded once from CDN. Your images stay on your device."
       icon={<Eraser className="w-7 h-7" strokeWidth={1.75} aria-hidden="true" />}

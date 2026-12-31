@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PdfToImagePage() {
   return (
     <ToolPageLayout
+      toolId="pdf-to-image"
       title="PDF to Image"
       description="Convert each PDF page into a JPEG or PNG image. Adjust resolution and quality. Download individually or as ZIP."
       icon={<FileImage className="w-7 h-7 text-white" strokeWidth={1.75} />}

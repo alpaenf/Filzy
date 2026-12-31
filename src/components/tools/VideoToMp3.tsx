@@ -10,6 +10,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface VideoEntry {
   file: File;
@@ -29,6 +30,8 @@ const BITRATE_OPTIONS = [
 ];
 
 export default function VideoToMp3Tool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<VideoEntry[]>([]);
   const [bitrate, setBitrate] = useState("192k");
   const ffmpegRef = useRef<FFmpeg | null>(null);
@@ -137,20 +140,27 @@ export default function VideoToMp3Tool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-5">
           <Settings2 className="w-4 h-4 text-violet-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Audio Quality</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Kualitas Audio" : "Audio Quality"}
+          </h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {BITRATE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
+              type="button"
               onClick={() => setBitrate(opt.value)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
+              className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
                 bitrate === opt.value
-                  ? "bg-violet-500 border-violet-500 text-white"
-                  : "border-slate-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-violet-400"
+                  ? "bg-cyan-700 border-cyan-700 text-white dark:bg-cyan-400 dark:border-cyan-400 dark:text-cyan-950"
+                  : "border-slate-300 dark:border-gray-700 text-slate-700 dark:text-slate-300 hover:border-cyan-700 dark:hover:border-cyan-400"
               }`}
             >
-              {opt.label}
+              {opt.value === "192k"
+                ? isId ? "192 kbps (disarankan)" : opt.label
+                : opt.value === "320k"
+                ? isId ? "320 kbps (terbaik)" : opt.label
+                : opt.label}
             </button>
           ))}
         </div>
@@ -161,7 +171,7 @@ export default function VideoToMp3Tool() {
         onFiles={handleFiles}
         accept="video/mp4,video/webm,video/quicktime,video/x-matroska,.mp4,.webm,.mov,.mkv,.m4v"
         multiple={true}
-        label="Drop video files here"
+        label={isId ? "Lepaskan file video di sini" : "Drop video files here"}
       />
 
       {/* File List */}
@@ -196,41 +206,49 @@ export default function VideoToMp3Tool() {
                     indeterminate={entry.status === "loading-ffmpeg"}
                     label={
                       entry.status === "loading-ffmpeg"
-                        ? "Loading FFmpeg engine..."
-                        : "Extracting MP3 audio..."
+                        ? isId ? "Memuat engine FFmpeg..." : "Loading FFmpeg engine..."
+                        : isId ? "Mengekstrak audio MP3..." : "Extracting MP3 audio..."
                     }
                     detail={
                       entry.status === "loading-ffmpeg"
-                        ? "First run downloads WebAssembly runtime once"
+                        ? isId
+                          ? "Pemakaian pertama mengunduh runtime WebAssembly sekali"
+                          : "First run downloads WebAssembly runtime once"
                         : undefined
                     }
                   />
                 )}
 
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error ?? "Extraction failed"}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">
+                    {entry.error ?? (isId ? "Ekstraksi gagal" : "Extraction failed")}
+                  </p>
                 )}
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
                 {entry.status === "idle" && (
-                  <Button size="sm" onClick={() => extract(index)} className="bg-violet-500 hover:bg-violet-600 text-white">
-                    <Music className="w-3.5 h-3.5 mr-1" /> Extract
+                  <Button size="sm" onClick={() => extract(index)}>
+                    <Music className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Ekstrak" : "Extract"}
                   </Button>
                 )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download MP3
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh MP3" : "Download MP3"}
                   </Button>
                 )}
                 {entry.status === "error" && (
-                  <Button size="sm" variant="secondary" onClick={() => extract(index)}>Retry</Button>
+                  <Button size="sm" variant="secondary" onClick={() => extract(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
                 <button
+                  type="button"
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
                   onClick={() => remove(index)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -240,11 +258,8 @@ export default function VideoToMp3Tool() {
 
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
-          <Button
-            onClick={() => entries.forEach((e, i) => e.status === "idle" && extract(i))}
-            className="bg-violet-500 hover:bg-violet-600 text-white"
-          >
-            Extract All
+          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && extract(i))}>
+            {isId ? "Ekstrak Semua" : "Extract All"}
           </Button>
         </div>
       )}

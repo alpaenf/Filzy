@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function PptCompressPage() {
   return (
     <ToolPageLayout
+      toolId="ppt-compress"
       title="Compress PPT"
       description="Reduce .pptx file size using maximum DEFLATE compression and optional thumbnail removal. Processed entirely in your browser."
       icon={<Minimize2 className="w-7 h-7 text-white" strokeWidth={1.75} />}

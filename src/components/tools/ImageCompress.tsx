@@ -8,6 +8,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CompressedFile {
   original: File;
@@ -21,6 +22,8 @@ interface CompressedFile {
 }
 
 export default function ImageCompressTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [files, setFiles] = useState<CompressedFile[]>([]);
   const [maxSizeMB, setMaxSizeMB] = useState(1);
   const [maxWidthOrHeight, setMaxWidthOrHeight] = useState(1920);
@@ -109,12 +112,14 @@ export default function ImageCompressTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-5">
           <Settings2 className="w-4 h-4 text-sky-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Compression Settings</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Pengaturan Kompresi" : "Compression Settings"}
+          </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Max Size (MB): <span className="text-sky-500 font-semibold">{maxSizeMB}</span>
+              {isId ? "Ukuran Maks. (MB):" : "Max Size (MB):"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{maxSizeMB}</span>
             </label>
             <input
               type="range"
@@ -123,12 +128,12 @@ export default function ImageCompressTool() {
               step={0.1}
               value={maxSizeMB}
               onChange={(e) => setMaxSizeMB(parseFloat(e.target.value))}
-              className="w-full accent-sky-500"
+              className="w-full accent-cyan-700 dark:accent-cyan-400"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Max Resolution: <span className="text-sky-500 font-semibold">{maxWidthOrHeight}px</span>
+              {isId ? "Resolusi Maks.:" : "Max Resolution:"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{maxWidthOrHeight}px</span>
             </label>
             <input
               type="range"
@@ -137,12 +142,12 @@ export default function ImageCompressTool() {
               step={64}
               value={maxWidthOrHeight}
               onChange={(e) => setMaxWidthOrHeight(parseInt(e.target.value))}
-              className="w-full accent-sky-500"
+              className="w-full accent-cyan-700 dark:accent-cyan-400"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Quality: <span className="text-sky-500 font-semibold">{Math.round(quality * 100)}%</span>
+              {isId ? "Kualitas:" : "Quality:"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{Math.round(quality * 100)}%</span>
             </label>
             <input
               type="range"
@@ -151,7 +156,7 @@ export default function ImageCompressTool() {
               step={0.05}
               value={quality}
               onChange={(e) => setQuality(parseFloat(e.target.value))}
-              className="w-full accent-sky-500"
+              className="w-full accent-cyan-700 dark:accent-cyan-400"
             />
           </div>
         </div>
@@ -162,8 +167,8 @@ export default function ImageCompressTool() {
         onFiles={handleFiles}
         accept="image/*"
         multiple
-        label="Drop images here"
-        sublabel="Supports JPG, PNG, WEBP · Multiple files allowed"
+        label={isId ? "Lepaskan gambar di sini" : "Drop images here"}
+        sublabel={isId ? "Mendukung JPG, PNG, WEBP · Bisa banyak file" : "Supports JPG, PNG, WEBP · Multiple files allowed"}
       />
 
       {/* File list */}
@@ -177,16 +182,16 @@ export default function ImageCompressTool() {
             {/* Action bar */}
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                {files.length} file{files.length !== 1 ? "s" : ""} added
+                {isId ? `${files.length} file ditambahkan` : `${files.length} file${files.length !== 1 ? "s" : ""} added`}
               </p>
               <div className="flex gap-2">
                 {files.some((f) => f.status === "done") && (
                   <Button variant="secondary" size="sm" onClick={downloadAll} icon={<Download className="w-3.5 h-3.5" />}>
-                    Download All
+                    {isId ? "Unduh Semua" : "Download All"}
                   </Button>
                 )}
                 <Button size="sm" onClick={compressAll} loading={isProcessingAll}>
-                  Compress All
+                  {isId ? "Kompres Semua" : "Compress All"}
                 </Button>
               </div>
             </div>
@@ -232,14 +237,14 @@ export default function ImageCompressTool() {
                       {item.original.name}
                     </p>
                     <div className="flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400 mb-3">
-                      <span>Original: {formatFileSize(item.originalSize)}</span>
+                      <span>{isId ? "Asli:" : "Original:"} {formatFileSize(item.originalSize)}</span>
                       {item.compressedSize && (
                         <>
                           <span>→</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-medium">
                             {formatFileSize(item.compressedSize)}
                           </span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                             -{Math.round((1 - item.compressedSize / item.originalSize) * 100)}%
                           </span>
                         </>
@@ -247,12 +252,12 @@ export default function ImageCompressTool() {
                     </div>
 
                     {item.status === "processing" && (
-                      <ProgressBar value={item.progress} label="Compressing..." />
+                      <ProgressBar value={item.progress} label={isId ? "Mengompres..." : "Compressing..."} />
                     )}
 
                     {item.status === "idle" && (
                       <Button size="sm" onClick={() => compress(index)}>
-                        Compress
+                        {isId ? "Kompres" : "Compress"}
                       </Button>
                     )}
 
@@ -263,12 +268,14 @@ export default function ImageCompressTool() {
                         onClick={() => downloadFile(item)}
                         icon={<Download className="w-3.5 h-3.5" />}
                       >
-                        Download
+                        {isId ? "Unduh" : "Download"}
                       </Button>
                     )}
 
                     {item.status === "error" && (
-                      <p className="text-xs text-red-500">Compression failed. Try again.</p>
+                      <p className="text-xs text-red-700 dark:text-red-400">
+                        {isId ? "Kompresi gagal. Coba lagi." : "Compression failed. Try again."}
+                      </p>
                     )}
                   </div>
 
@@ -291,7 +298,7 @@ export default function ImageCompressTool() {
       {files.length === 0 && (
         <div className="flex items-center justify-center gap-2 py-8 text-gray-400 dark:text-gray-600">
           <ImageIcon className="w-5 h-5" aria-hidden="true" />
-          <span className="text-sm">No images added yet</span>
+          <span className="text-sm">{isId ? "Belum ada gambar yang ditambahkan" : "No images added yet"}</span>
         </div>
       )}
     </div>

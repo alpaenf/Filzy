@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function QrCodePage() {
   return (
     <ToolPageLayout
+      toolId="qr-code"
       title="QR Code Generator"
       description="Generate custom QR codes from URLs, text, email, phone, or WiFi credentials. Customize colors and download as PNG or SVG in your browser."
       icon={<QrCode className="w-7 h-7 text-white" strokeWidth={1.75} />}

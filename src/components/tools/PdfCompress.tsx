@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
 import { loadPdfJs } from "@/lib/pdf";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type CompressionMode = "raster" | "repack";
 
@@ -30,6 +31,8 @@ const QUALITY_PRESETS = [
 ];
 
 export default function PdfCompressTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<PdfEntry[]>([]);
   const [mode, setMode] = useState<CompressionMode>("raster");
   const [qualityIdx, setQualityIdx] = useState(1);
@@ -143,27 +146,36 @@ export default function PdfCompressTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm space-y-5">
         <div className="flex items-center gap-2">
           <Settings2 className="w-4 h-4 text-cyan-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Compression Mode</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Mode Kompresi" : "Compression Mode"}
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(["raster", "repack"] as const).map((m) => (
             <button
               key={m}
+              type="button"
               onClick={() => setMode(m)}
               className={`text-left p-4 rounded-xl border-2 transition-colors ${
                 mode === m
-                  ? "border-cyan-500 bg-cyan-50 dark:bg-cyan-950/30"
-                  : "border-slate-200 dark:border-gray-700 hover:border-cyan-300"
+                  ? "border-cyan-700 bg-cyan-50 dark:border-cyan-400 dark:bg-cyan-950/30"
+                  : "border-slate-200 dark:border-gray-700 hover:border-cyan-700 dark:hover:border-cyan-400"
               }`}
             >
               <p className={`text-sm font-semibold ${mode === m ? "text-cyan-700 dark:text-cyan-400" : "text-slate-800 dark:text-slate-200"}`}>
-                {m === "raster" ? "Raster (Max Compression)" : "Repack (Lossless)"}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {m === "raster"
-                  ? "Re-renders each page as JPEG. Best for scanned PDFs / image-heavy files. Text becomes non-selectable."
-                  : "Strips metadata and optimizes object streams. Preserves text & quality. Best for already-digital PDFs."}
+                  ? isId ? "Raster (Kompresi Maks.)" : "Raster (Max Compression)"
+                  : isId ? "Repack (Lossless)" : "Repack (Lossless)"}
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                {m === "raster"
+                  ? isId
+                    ? "Render ulang tiap halaman menjadi JPEG. Cocok untuk PDF scan/banyak gambar. Teks tidak lagi bisa diseleksi."
+                    : "Re-renders each page as JPEG. Best for scanned PDFs / image-heavy files. Text becomes non-selectable."
+                  : isId
+                    ? "Hapus metadata dan optimalkan object stream. Teks & kualitas tetap utuh. Cocok untuk PDF digital."
+                    : "Strips metadata and optimizes object streams. Preserves text & quality. Best for already-digital PDFs."}
               </p>
             </button>
           ))}
@@ -171,16 +183,19 @@ export default function PdfCompressTool() {
 
         {mode === "raster" && (
           <div>
-            <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Image Quality</p>
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+              {isId ? "Kualitas Gambar" : "Image Quality"}
+            </p>
             <div className="flex flex-wrap gap-2">
               {QUALITY_PRESETS.map((p, i) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => setQualityIdx(i)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     qualityIdx === i
-                      ? "bg-cyan-500 border-cyan-500 text-white"
-                      : "border-slate-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-cyan-400"
+                      ? "bg-cyan-700 border-cyan-700 text-white dark:bg-cyan-400 dark:border-cyan-400 dark:text-cyan-950"
+                      : "border-slate-300 dark:border-gray-700 text-slate-700 dark:text-slate-300 hover:border-cyan-700 dark:hover:border-cyan-400"
                   }`}
                 >
                   {p.label}
@@ -191,9 +206,11 @@ export default function PdfCompressTool() {
         )}
 
         {mode === "raster" && (
-          <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800">
-            <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-            Raster mode converts text to images, so the resulting PDF will not have selectable or searchable text.
+          <div className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800">
+            <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" />
+            {isId
+              ? "Mode raster mengubah teks menjadi gambar sehingga teks pada PDF hasil tidak bisa diseleksi atau dicari."
+              : "Raster mode converts text to images, so the resulting PDF will not have selectable or searchable text."}
           </div>
         )}
       </div>
@@ -202,7 +219,7 @@ export default function PdfCompressTool() {
         onFiles={handleFiles}
         accept="application/pdf,.pdf"
         multiple={true}
-        label="Drop PDF files here"
+        label={isId ? "Lepaskan file PDF di sini" : "Drop PDF files here"}
       />
 
       <AnimatePresence>
@@ -222,15 +239,21 @@ export default function PdfCompressTool() {
                 <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{entry.file.name}</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   {formatFileSize(entry.file.size)}
-                  {entry.pageCount && <span className="ml-2 text-gray-400">· {entry.pageCount} pages</span>}
+                  {entry.pageCount && (
+                    <span className="ml-2 text-slate-600 dark:text-slate-400">
+                      · {entry.pageCount} {isId ? "halaman" : "pages"}
+                    </span>
+                  )}
                   {entry.outputSize !== undefined && (
                     <>
-                      <span className="ml-2 text-cyan-500 font-medium">→ {formatFileSize(entry.outputSize)}</span>
+                      <span className="ml-2 text-cyan-700 dark:text-cyan-400 font-medium">→ {formatFileSize(entry.outputSize)}</span>
                       {entry.savedPercent !== undefined && entry.savedPercent > 0 && (
-                        <span className="ml-2 text-emerald-500 font-semibold">−{entry.savedPercent}%</span>
+                        <span className="ml-2 text-emerald-700 dark:text-emerald-400 font-semibold">−{entry.savedPercent}%</span>
                       )}
                       {entry.savedPercent !== undefined && entry.savedPercent <= 0 && (
-                        <span className="ml-2 text-amber-500">already optimized</span>
+                        <span className="ml-2 text-amber-700 dark:text-amber-400">
+                          {isId ? "sudah optimal" : "already optimized"}
+                        </span>
                       )}
                     </>
                   )}
@@ -239,26 +262,36 @@ export default function PdfCompressTool() {
                   <ProgressBar
                     className="mt-3"
                     value={entry.progress}
-                    label={mode === "raster" ? "Rendering pages..." : "Repacking PDF..."}
+                    label={
+                      mode === "raster"
+                        ? isId ? "Merender halaman..." : "Rendering pages..."
+                        : isId ? "Mengemas ulang PDF..." : "Repacking PDF..."
+                    }
                   />
                 )}
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">{entry.error}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {entry.status === "idle" && <Button size="sm" onClick={() => compress(index)}>Compress</Button>}
+                {entry.status === "idle" && (
+                  <Button size="sm" onClick={() => compress(index)}>
+                    {isId ? "Kompres" : "Compress"}
+                  </Button>
+                )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh" : "Download"}
                   </Button>
                 )}
                 {entry.status === "error" && (
-                  <Button size="sm" variant="secondary" onClick={() => compress(index)}>Retry</Button>
+                  <Button size="sm" variant="secondary" onClick={() => compress(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
                 <button
                   type="button"
-                  aria-label={`Remove ${entry.file.name}`}
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
                   onClick={() => remove(index)}
                   className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
@@ -272,7 +305,9 @@ export default function PdfCompressTool() {
 
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
-          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && compress(i))}>Compress All</Button>
+          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && compress(i))}>
+            {isId ? "Kompres Semua" : "Compress All"}
+          </Button>
         </div>
       )}
     </div>

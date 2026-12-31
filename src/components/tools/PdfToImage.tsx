@@ -8,6 +8,7 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { downloadBlob } from "@/lib/utils";
 import { loadPdfJs } from "@/lib/pdf";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type OutputFormat = "jpeg" | "png";
 
@@ -19,6 +20,8 @@ interface PageResult {
 }
 
 export default function PdfToImageTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pages, setPages] = useState<PageResult[]>([]);
   const [format, setFormat] = useState<OutputFormat>("jpeg");
@@ -149,8 +152,8 @@ export default function PdfToImageTool() {
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
-            Scale (Resolution): {scale}×
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
+            {isId ? "Skala (Resolusi):" : "Scale (Resolution):"} {scale}×
           </label>
           <input
             type="range"
@@ -159,15 +162,17 @@ export default function PdfToImageTool() {
             step={0.5}
             value={scale}
             onChange={(e) => setScale(Number(e.target.value))}
-            className="w-full accent-sky-500"
+            className="w-full accent-cyan-700 dark:accent-cyan-400"
           />
-          <p className="text-[10px] text-gray-400 mt-1">Higher = larger, sharper image</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+            {isId ? "Lebih tinggi = gambar lebih besar & tajam" : "Higher = larger, sharper image"}
+          </p>
         </div>
 
         {format === "jpeg" && (
           <div>
-            <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
-              JPEG Quality: {Math.round(quality * 100)}%
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 block">
+              {isId ? "Kualitas JPEG:" : "JPEG Quality:"} {Math.round(quality * 100)}%
             </label>
             <input
               type="range"
@@ -176,7 +181,7 @@ export default function PdfToImageTool() {
               step={0.01}
               value={quality}
               onChange={(e) => setQuality(Number(e.target.value))}
-              className="w-full accent-sky-500"
+              className="w-full accent-cyan-700 dark:accent-cyan-400"
             />
           </div>
         )}
@@ -188,18 +193,24 @@ export default function PdfToImageTool() {
           onFiles={handleFile}
           accept=".pdf,application/pdf"
           multiple={false}
-          label="Drop PDF here"
-          sublabel="PDF file · Each page will be converted to an image"
+          label={isId ? "Lepaskan PDF di sini" : "Drop PDF here"}
+          sublabel={
+            isId
+              ? "File PDF · Setiap halaman akan diubah menjadi gambar"
+              : "PDF file · Each page will be converted to an image"
+          }
         />
       ) : (
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-400 to-red-500 flex items-center justify-center shrink-0">
-            <FileImage className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700">
+          <div className="w-10 h-10 rounded-lg bg-cyan-700 text-white dark:bg-cyan-400 dark:text-cyan-950 flex items-center justify-center shrink-0">
+            <FileImage className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{pdfFile.name}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">{pdfFile.name}</p>
             {status === "done" && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">{pages.length} pages rendered</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                {pages.length} {isId ? "halaman dirender" : "pages rendered"}
+              </p>
             )}
           </div>
           <div className="flex gap-2 shrink-0">
@@ -209,19 +220,20 @@ export default function PdfToImageTool() {
                 onClick={renderPdf}
                 icon={<FileImage className="w-3.5 h-3.5" />}
               >
-                Convert
+                {isId ? "Konversi" : "Convert"}
               </Button>
             )}
             <button
+              type="button"
               onClick={() => {
                 setPdfFile(null);
                 setPages([]);
                 setStatus("idle");
                 setProgress(0);
               }}
-              className="text-xs text-gray-400 hover:text-red-500 transition-colors px-2"
+              className="text-xs text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 transition-colors px-2"
             >
-              Change
+              {isId ? "Ganti" : "Change"}
             </button>
           </div>
         </div>
@@ -231,7 +243,7 @@ export default function PdfToImageTool() {
       {status === "rendering" && (
         <ProgressBar
           value={progress}
-          label={`Rendering pages... ${progress}%`}
+          label={isId ? "Merender halaman..." : "Rendering pages..."}
         />
       )}
 
@@ -243,19 +255,23 @@ export default function PdfToImageTool() {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={selectAll}
-                  className="text-xs text-sky-500 hover:text-sky-600 font-medium"
+                  className="text-xs text-cyan-700 dark:text-cyan-400 hover:underline font-medium"
                 >
-                  Select all
+                  {isId ? "Pilih semua" : "Select all"}
                 </button>
-                <span className="text-gray-300 dark:text-gray-600">·</span>
+                <span className="text-slate-300 dark:text-gray-600">·</span>
                 <button
+                  type="button"
                   onClick={selectNone}
-                  className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
+                  className="text-xs text-slate-600 dark:text-slate-400 hover:underline font-medium"
                 >
-                  Deselect all
+                  {isId ? "Batalkan semua" : "Deselect all"}
                 </button>
-                <span className="text-xs text-gray-400">({selectedCount} selected)</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">
+                  ({selectedCount} {isId ? "dipilih" : "selected"})
+                </span>
               </div>
 
               {status === "done" && (
@@ -265,7 +281,9 @@ export default function PdfToImageTool() {
                   disabled={selectedCount === 0}
                   icon={selectedCount > 1 ? <Package className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
                 >
-                  {selectedCount > 1 ? `Download ${selectedCount} as ZIP` : "Download"}
+                  {selectedCount > 1
+                    ? isId ? `Unduh ${selectedCount} sebagai ZIP` : `Download ${selectedCount} as ZIP`
+                    : isId ? "Unduh" : "Download"}
                 </Button>
               )}
             </div>

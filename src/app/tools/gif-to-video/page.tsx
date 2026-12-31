@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function GifToVideoPage() {
   return (
     <ToolPageLayout
+      toolId="gif-to-video"
       title="GIF to Video"
       description="Convert animated GIF files into MP4 or WebM videos using FFmpeg WebAssembly in your browser."
       icon={<Repeat2 className="w-7 h-7 text-white" strokeWidth={1.75} />}

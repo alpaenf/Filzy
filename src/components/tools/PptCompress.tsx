@@ -7,6 +7,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PptxEntry {
   file: File;
@@ -20,6 +21,8 @@ interface PptxEntry {
 }
 
 export default function PptCompressTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<PptxEntry[]>([]);
   const [removeThumbnail, setRemoveThumbnail] = useState(true);
   const [removeUnusedLayouts, setRemoveUnusedLayouts] = useState(false);
@@ -136,7 +139,9 @@ export default function PptCompressTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
           <Settings2 className="w-4 h-4 text-cyan-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Compression Options</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Opsi Kompresi" : "Compression Options"}
+          </h2>
         </div>
         <div className="space-y-3">
           <label className="flex items-center gap-3 cursor-pointer group">
@@ -144,14 +149,16 @@ export default function PptCompressTool() {
               type="checkbox"
               checked={removeThumbnail}
               onChange={(e) => setRemoveThumbnail(e.target.checked)}
-              className="w-4 h-4 accent-cyan-500 rounded"
+              className="w-4 h-4 accent-cyan-700 dark:accent-cyan-400 rounded"
             />
             <div>
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                Remove embedded thumbnail
+              <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                {isId ? "Hapus thumbnail bawaan" : "Remove embedded thumbnail"}
               </span>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Deletes the preview image stored in docProps/ (saves 50–200 KB typically)
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                {isId
+                  ? "Menghapus gambar pratinjau di dalam folder docProps/."
+                  : "Deletes the preview image stored in docProps/."}
               </p>
             </div>
           </label>
@@ -160,14 +167,16 @@ export default function PptCompressTool() {
               type="checkbox"
               checked={removeUnusedLayouts}
               onChange={(e) => setRemoveUnusedLayouts(e.target.checked)}
-              className="w-4 h-4 accent-cyan-500 rounded"
+              className="w-4 h-4 accent-cyan-700 dark:accent-cyan-400 rounded"
             />
             <div>
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                Strip extra slide layouts
+              <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                {isId ? "Buang layout slide tambahan" : "Strip extra slide layouts"}
               </span>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Removes layouts 2+ from the theme (safe only if only layout 1 is used)
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                {isId
+                  ? "Menghapus layout 2+ dari tema (aman hanya bila hanya layout 1 yang dipakai)."
+                  : "Removes layouts 2+ from the theme (safe only if only layout 1 is used)."}
               </p>
             </div>
           </label>
@@ -178,7 +187,7 @@ export default function PptCompressTool() {
         onFiles={handleFiles}
         accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
         multiple={true}
-        label="Drop PowerPoint (.pptx) files here"
+        label={isId ? "Lepaskan file PowerPoint (.pptx) di sini" : "Drop PowerPoint (.pptx) files here"}
       />
 
       <AnimatePresence>
@@ -208,24 +217,39 @@ export default function PptCompressTool() {
                   )}
                 </p>
                 {entry.status === "processing" && (
-                  <ProgressBar className="mt-3" value={entry.progress} label="Compressing presentation..." />
+                  <ProgressBar
+                    className="mt-3"
+                    value={entry.progress}
+                    label={isId ? "Mengompres presentasi..." : "Compressing presentation..."}
+                  />
                 )}
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">{entry.error}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {entry.status === "idle" && <Button size="sm" onClick={() => compress(index)}>Compress</Button>}
+                {entry.status === "idle" && (
+                  <Button size="sm" onClick={() => compress(index)}>
+                    {isId ? "Kompres" : "Compress"}
+                  </Button>
+                )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh" : "Download"}
                   </Button>
                 )}
                 {entry.status === "error" && (
-                  <Button size="sm" variant="secondary" onClick={() => compress(index)}>Retry</Button>
+                  <Button size="sm" variant="secondary" onClick={() => compress(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
-                <button onClick={() => remove(index)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors">
-                  <X className="w-4 h-4" />
+                <button
+                  type="button"
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
+                  onClick={() => remove(index)}
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -235,7 +259,9 @@ export default function PptCompressTool() {
 
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
-          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && compress(i))}>Compress All</Button>
+          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && compress(i))}>
+            {isId ? "Kompres Semua" : "Compress All"}
+          </Button>
         </div>
       )}
     </div>

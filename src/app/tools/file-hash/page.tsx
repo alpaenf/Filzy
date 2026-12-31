@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function FileHashPage() {
   return (
     <ToolPageLayout
+      toolId="file-hash"
       title="File Hash Calculator"
       description="Verify file integrity by computing SHA-1, SHA-256, SHA-384, or SHA-512 checksums. Uses the browser's built-in Web Crypto API, so your files never leave your device."
       icon={<ShieldCheck className="w-7 h-7 text-white" strokeWidth={1.75} />}

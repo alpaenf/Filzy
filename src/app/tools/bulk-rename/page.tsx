@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function BulkRenamePage() {
   return (
     <ToolPageLayout
+      toolId="bulk-rename"
       title="Bulk Rename Files"
       description="Rename multiple files at once using prefix, suffix, find & replace, case conversion, and sequential numbering. Download as a ZIP."
       icon={<PenLine className="w-7 h-7 text-white" strokeWidth={1.75} />}

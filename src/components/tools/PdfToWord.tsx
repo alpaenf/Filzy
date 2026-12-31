@@ -8,6 +8,7 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
 import { loadPdfJs } from "@/lib/pdf";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PdfEntry {
   file: File;
@@ -19,6 +20,8 @@ interface PdfEntry {
 }
 
 export default function PdfToWordTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<PdfEntry[]>([]);
 
   const handleFiles = useCallback((newFiles: File[]) => {
@@ -148,11 +151,22 @@ export default function PdfToWordTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-2">
           <Settings2 className="w-4 h-4 text-cyan-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">How it works</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Cara kerja" : "How it works"}
+          </h2>
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-          Extracts all text content from your PDF page by page and builds a structured <strong>.docx</strong> file.
-          Complex layouts (tables, images, columns) will be linearized as plain paragraphs in your browser.
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {isId ? (
+            <>
+              Mengekstrak seluruh teks dari PDF per halaman lalu menyusunnya menjadi file <strong>.docx</strong>.
+              Tata letak kompleks (tabel, gambar, kolom) akan disederhanakan menjadi paragraf polos di browser.
+            </>
+          ) : (
+            <>
+              Extracts all text content from your PDF page by page and builds a structured <strong>.docx</strong> file.
+              Complex layouts (tables, images, columns) will be linearized as plain paragraphs in your browser.
+            </>
+          )}
         </p>
       </div>
 
@@ -160,7 +174,7 @@ export default function PdfToWordTool() {
         onFiles={handleFiles}
         accept="application/pdf,.pdf"
         multiple={true}
-        label="Drop PDF files here"
+        label={isId ? "Lepaskan file PDF di sini" : "Drop PDF files here"}
       />
 
       <AnimatePresence>
@@ -182,34 +196,40 @@ export default function PdfToWordTool() {
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   {formatFileSize(entry.file.size)}
                   {entry.outputSize && (
-                    <span className="ml-2 text-cyan-500 font-medium">→ {formatFileSize(entry.outputSize)} DOCX</span>
+                    <span className="ml-2 text-cyan-700 dark:text-cyan-400 font-medium">→ {formatFileSize(entry.outputSize)} DOCX</span>
                   )}
                 </p>
                 {entry.status === "processing" && (
-                  <ProgressBar className="mt-3" value={entry.progress} label="Converting to DOCX..." />
+                  <ProgressBar
+                    className="mt-3"
+                    value={entry.progress}
+                    label={isId ? "Mengonversi ke DOCX..." : "Converting to DOCX..."}
+                  />
                 )}
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">{entry.error}</p>
                 )}
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
                 {entry.status === "idle" && (
                   <Button size="sm" onClick={() => convert(index)}>
-                    Convert
+                    {isId ? "Konversi" : "Convert"}
                   </Button>
                 )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download DOCX
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh DOCX" : "Download DOCX"}
                   </Button>
                 )}
                 {entry.status === "error" && (
-                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>Retry</Button>
+                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
                 <button
                   type="button"
-                  aria-label={`Remove ${entry.file.name}`}
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
                   onClick={() => remove(index)}
                   className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
@@ -224,7 +244,7 @@ export default function PdfToWordTool() {
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
           <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && convert(i))}>
-            Convert All
+            {isId ? "Konversi Semua" : "Convert All"}
           </Button>
         </div>
       )}

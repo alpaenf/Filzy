@@ -10,6 +10,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface VideoEntry {
   file: File;
@@ -23,6 +24,8 @@ interface VideoEntry {
 }
 
 export default function VideoToGifTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<VideoEntry[]>([]);
   const [fps, setFps] = useState(10);
   const [width, setWidth] = useState(480);
@@ -130,40 +133,42 @@ export default function VideoToGifTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-5">
           <Settings2 className="w-4 h-4 text-violet-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">Conversion Settings</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Pengaturan Konversi" : "Conversion Settings"}
+          </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              FPS: <span className="text-violet-500 font-semibold">{fps}</span>
+              FPS: <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{fps}</span>
             </label>
             <input type="range" min={5} max={30} step={1} value={fps}
               onChange={(e) => setFps(parseInt(e.target.value))}
-              className="w-full accent-violet-500" />
+              className="w-full accent-cyan-700 dark:accent-cyan-400" />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Width: <span className="text-violet-500 font-semibold">{width}px</span>
+              {isId ? "Lebar:" : "Width:"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{width}px</span>
             </label>
             <input type="range" min={160} max={1280} step={16} value={width}
               onChange={(e) => setWidth(parseInt(e.target.value))}
-              className="w-full accent-violet-500" />
+              className="w-full accent-cyan-700 dark:accent-cyan-400" />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Start (sec): <span className="text-violet-500 font-semibold">{startSec}s</span>
+              {isId ? "Mulai (dtk):" : "Start (sec):"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{startSec}s</span>
             </label>
             <input type="range" min={0} max={60} step={0.5} value={startSec}
               onChange={(e) => setStartSec(parseFloat(e.target.value))}
-              className="w-full accent-violet-500" />
+              className="w-full accent-cyan-700 dark:accent-cyan-400" />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-              Duration: <span className="text-violet-500 font-semibold">{durationSec}s</span>
+              {isId ? "Durasi:" : "Duration:"} <span className="text-cyan-700 dark:text-cyan-400 font-semibold">{durationSec}s</span>
             </label>
             <input type="range" min={1} max={30} step={0.5} value={durationSec}
               onChange={(e) => setDurationSec(parseFloat(e.target.value))}
-              className="w-full accent-violet-500" />
+              className="w-full accent-cyan-700 dark:accent-cyan-400" />
           </div>
         </div>
       </div>
@@ -173,7 +178,7 @@ export default function VideoToGifTool() {
         onFiles={handleFiles}
         accept="video/mp4,video/webm,video/quicktime,video/x-matroska,.mp4,.webm,.mov,.mkv"
         multiple={true}
-        label="Drop video files here"
+        label={isId ? "Lepaskan file video di sini" : "Drop video files here"}
       />
 
       {/* File List */}
@@ -206,41 +211,49 @@ export default function VideoToGifTool() {
                     indeterminate={entry.status === "loading-ffmpeg"}
                     label={
                       entry.status === "loading-ffmpeg"
-                        ? "Loading FFmpeg engine..."
-                        : "Generating GIF..."
+                        ? isId ? "Memuat engine FFmpeg..." : "Loading FFmpeg engine..."
+                        : isId ? "Membuat GIF..." : "Generating GIF..."
                     }
                     detail={
                       entry.status === "loading-ffmpeg"
-                        ? "First run downloads WebAssembly runtime once"
+                        ? isId
+                          ? "Pemakaian pertama mengunduh runtime WebAssembly sekali"
+                          : "First run downloads WebAssembly runtime once"
                         : undefined
                     }
                   />
                 )}
 
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error ?? "Conversion failed"}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">
+                    {entry.error ?? (isId ? "Konversi gagal" : "Conversion failed")}
+                  </p>
                 )}
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
                 {entry.status === "idle" && (
-                  <Button size="sm" onClick={() => convert(index)} className="bg-violet-500 hover:bg-violet-600 text-white">
-                    <Clapperboard className="w-3.5 h-3.5 mr-1" /> Convert
+                  <Button size="sm" onClick={() => convert(index)}>
+                    <Clapperboard className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Konversi" : "Convert"}
                   </Button>
                 )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download GIF
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh GIF" : "Download GIF"}
                   </Button>
                 )}
-                {(entry.status === "error") && (
-                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>Retry</Button>
+                {entry.status === "error" && (
+                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
                 <button
+                  type="button"
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
                   onClick={() => remove(index)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -250,11 +263,8 @@ export default function VideoToGifTool() {
 
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
-          <Button
-            onClick={() => entries.forEach((e, i) => e.status === "idle" && convert(i))}
-            className="bg-violet-500 hover:bg-violet-600 text-white"
-          >
-            Convert All
+          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && convert(i))}>
+            {isId ? "Konversi Semua" : "Convert All"}
           </Button>
         </div>
       )}

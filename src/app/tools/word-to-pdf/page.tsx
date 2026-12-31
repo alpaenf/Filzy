@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function WordToPdfPage() {
   return (
     <ToolPageLayout
+      toolId="word-to-pdf"
       title="Word to PDF"
       description="Convert .docx Word documents into PDF files. Text is laid out on A4 pages in your browser."
       icon={<FileText className="w-7 h-7 text-white" strokeWidth={1.75} />}

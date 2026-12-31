@@ -7,6 +7,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PptxEntry {
   file: File;
@@ -23,6 +24,8 @@ const SLIDE_H = 540;
 const MARGIN = 50;
 
 export default function PptToPdfTool() {
+  const { locale } = useLanguage();
+  const isId = locale === "id";
   const [entries, setEntries] = useState<PptxEntry[]>([]);
 
   const handleFiles = useCallback((newFiles: File[]) => {
@@ -184,11 +187,22 @@ export default function PptToPdfTool() {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-2">
           <Settings2 className="w-4 h-4 text-cyan-500" />
-          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">How it works</h2>
+          <h2 className="font-semibold text-gray-900 dark:text-white text-sm">
+            {isId ? "Cara kerja" : "How it works"}
+          </h2>
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-          Extracts text from each slide in your <strong>.pptx</strong> file and renders them as PDF pages (widescreen 16:9).
-          Images and media are substituted with a placeholder. Processed in your browser.
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {isId ? (
+            <>
+              Mengekstrak teks dari setiap slide file <strong>.pptx</strong> lalu merendernya menjadi halaman PDF (16:9).
+              Gambar dan media diganti placeholder. Diproses di browser.
+            </>
+          ) : (
+            <>
+              Extracts text from each slide in your <strong>.pptx</strong> file and renders them as PDF pages (widescreen 16:9).
+              Images and media are substituted with a placeholder. Processed in your browser.
+            </>
+          )}
         </p>
       </div>
 
@@ -196,7 +210,7 @@ export default function PptToPdfTool() {
         onFiles={handleFiles}
         accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
         multiple={true}
-        label="Drop PowerPoint (.pptx) files here"
+        label={isId ? "Lepaskan file PowerPoint (.pptx) di sini" : "Drop PowerPoint (.pptx) files here"}
       />
 
       <AnimatePresence>
@@ -222,24 +236,39 @@ export default function PptToPdfTool() {
                   )}
                 </p>
                 {entry.status === "processing" && (
-                  <ProgressBar className="mt-3" value={entry.progress} label="Converting slides to PDF..." />
+                  <ProgressBar
+                    className="mt-3"
+                    value={entry.progress}
+                    label={isId ? "Mengonversi slide ke PDF..." : "Converting slides to PDF..."}
+                  />
                 )}
                 {entry.status === "error" && (
-                  <p className="text-xs text-red-500 mt-1">{entry.error}</p>
+                  <p className="text-xs text-red-700 dark:text-red-400 mt-1">{entry.error}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {entry.status === "idle" && <Button size="sm" onClick={() => convert(index)}>Convert</Button>}
+                {entry.status === "idle" && (
+                  <Button size="sm" onClick={() => convert(index)}>
+                    {isId ? "Konversi" : "Convert"}
+                  </Button>
+                )}
                 {entry.status === "done" && (
-                  <Button size="sm" onClick={() => downloadEntry(entry)} className="bg-emerald-500 hover:bg-emerald-600 text-white">
-                    <Download className="w-3.5 h-3.5 mr-1" /> Download PDF
+                  <Button size="sm" onClick={() => downloadEntry(entry)}>
+                    <Download className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> {isId ? "Unduh PDF" : "Download PDF"}
                   </Button>
                 )}
                 {entry.status === "error" && (
-                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>Retry</Button>
+                  <Button size="sm" variant="secondary" onClick={() => convert(index)}>
+                    {isId ? "Coba Lagi" : "Retry"}
+                  </Button>
                 )}
-                <button onClick={() => remove(index)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors">
-                  <X className="w-4 h-4" />
+                <button
+                  type="button"
+                  aria-label={`${isId ? "Hapus" : "Remove"} ${entry.file.name}`}
+                  onClick={() => remove(index)}
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -249,7 +278,9 @@ export default function PptToPdfTool() {
 
       {entries.length > 1 && entries.some((e) => e.status === "idle") && (
         <div className="flex justify-center">
-          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && convert(i))}>Convert All</Button>
+          <Button onClick={() => entries.forEach((e, i) => e.status === "idle" && convert(i))}>
+            {isId ? "Konversi Semua" : "Convert All"}
+          </Button>
         </div>
       )}
     </div>
