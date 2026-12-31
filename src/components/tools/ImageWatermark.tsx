@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Settings2, Stamp, Loader2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
@@ -34,7 +34,6 @@ export default function ImageWatermarkTool() {
   const [color, setColor] = useState("#ffffff");
   const [position, setPosition] = useState<Position>("bottom-right");
   const [rotation, setRotation] = useState(-30);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const handleFiles = useCallback((newFiles: File[]) => {
     const imgs = newFiles.filter((f) => f.type.startsWith("image/") && f.type !== "image/gif");

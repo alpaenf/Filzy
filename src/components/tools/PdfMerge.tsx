@@ -95,7 +95,7 @@ export default function PdfMergeTool() {
         {pdfs.length > 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {pdfs.length} PDF{pdfs.length !== 1 ? "s" : ""} · Drag rows to reorder
+              {pdfs.length} PDF{pdfs.length !== 1 ? "s" : ""}, use the up/down buttons to reorder
             </p>
 
             {pdfs.map((item, index) => (
@@ -106,9 +106,25 @@ export default function PdfMergeTool() {
                 exit={{ opacity: 0, height: 0 }}
                 className="flex items-center gap-3 bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 px-4 py-3 shadow-sm"
               >
-                <div className="flex flex-col gap-0.5 text-gray-300 dark:text-gray-600">
-                  <button onClick={() => moveUp(index)} className="hover:text-gray-600 dark:hover:text-gray-300 transition-colors text-xs leading-none">▲</button>
-                  <button onClick={() => moveDown(index)} className="hover:text-gray-600 dark:hover:text-gray-300 transition-colors text-xs leading-none">▼</button>
+                <div className="flex flex-col gap-0.5 text-slate-600 dark:text-slate-400">
+                  <button
+                    type="button"
+                    aria-label={`Move ${item.file.name} up`}
+                    disabled={index === 0}
+                    onClick={() => moveUp(index)}
+                    className="min-w-[28px] min-h-[22px] inline-flex items-center justify-center hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 transition-colors text-xs leading-none"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${item.file.name} down`}
+                    disabled={index === pdfs.length - 1}
+                    onClick={() => moveDown(index)}
+                    className="min-w-[28px] min-h-[22px] inline-flex items-center justify-center hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 transition-colors text-xs leading-none"
+                  >
+                    ▼
+                  </button>
                 </div>
                 <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-gray-800 text-xs font-bold text-gray-500 dark:text-gray-400 flex items-center justify-center shrink-0">
                   {index + 1}
@@ -122,8 +138,13 @@ export default function PdfMergeTool() {
                     {formatFileSize(item.file.size)}{item.pageCount ? ` · ${item.pageCount} pages` : ""}
                   </p>
                 </div>
-                <button onClick={() => remove(index)} className="p-1 rounded-lg text-gray-400 hover:text-red-500 transition-colors">
-                  <X className="w-4 h-4" />
+                <button
+                  type="button"
+                  aria-label={`Remove ${item.file.name}`}
+                  onClick={() => remove(index)}
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </motion.div>
             ))}
@@ -144,7 +165,7 @@ export default function PdfMergeTool() {
                 <div className="flex gap-3 flex-wrap items-center">
                   <div className="flex-1 flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    Merged successfully{resultBlob ? ` — ${formatFileSize(resultBlob.size)}` : ""}
+                    Merged successfully{resultBlob ? ` (${formatFileSize(resultBlob.size)})` : ""}
                   </div>
                   <Button
                     onClick={() => resultBlob && downloadBlob(resultBlob, "merged.pdf")}

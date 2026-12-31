@@ -106,11 +106,11 @@ export default function FileHashTool() {
           ))}
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-          Uses the browser&apos;s built-in <strong>Web Crypto API</strong> — files never leave your device.
+          Uses the browser&apos;s built-in <strong>Web Crypto API</strong>, so files never leave your device.
         </p>
       </div>
 
-      <DropZone onFiles={handleFiles} accept="*/*" multiple={true} label="Drop any files here" sublabel="Any file type — hash is computed locally" />
+      <DropZone onFiles={handleFiles} accept="*/*" multiple={true} label="Drop any files here" sublabel="Any file type, hash is computed locally" />
 
       <AnimatePresence>
         {entries.map((entry, index) => (

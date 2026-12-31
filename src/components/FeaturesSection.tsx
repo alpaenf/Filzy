@@ -1,62 +1,43 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Shield, Zap, Lock, Globe, Sparkles, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-
-const featureIcons = [Shield, Zap, Lock, Globe, Sparkles, Package];
-const featureColors = [
-  { color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-950/40" },
-  { color: "text-sky-500", bg: "bg-sky-50 dark:bg-sky-950/40" },
-  { color: "text-violet-500", bg: "bg-violet-50 dark:bg-violet-950/40" },
-  { color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/40" },
-  { color: "text-rose-500", bg: "bg-rose-50 dark:bg-rose-950/40" },
-  { color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-950/40" },
-];
 
 export default function FeaturesSection() {
   const { t } = useLanguage();
 
   return (
-    <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-gray-950">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-14">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-sky-500 mb-3">
-            {t.features.sectionLabel}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+    <section
+      id="how-it-runs"
+      className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 border-y border-slate-200 dark:border-gray-800"
+    >
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div className="lg:col-span-4">
+          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50 leading-tight mb-4">
             {t.features.heading1}{" "}
-            <span className="bg-gradient-to-r from-cyan-400 to-cyan-600 bg-clip-text text-transparent">
-              {t.features.heading2}
-            </span>
+            <span className="text-cyan-700 dark:text-cyan-400">{t.features.heading2}</span>
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
             {t.features.sub}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {t.features.items.map((feature, index) => {
-            const Icon = featureIcons[index];
-            const { color, bg } = featureColors[index];
-            return (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 p-6 shadow-sm hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-gray-900/50 transition-shadow duration-300"
-              >
-                <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center mb-4`}>
-                  <Icon className={`w-5 h-5 ${color}`} />
-                </div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">{feature.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{feature.description}</p>
-              </motion.div>
-            );
-          })}
-        </div>
+        <ol className="lg:col-span-8 divide-y divide-slate-200 dark:divide-gray-800 border-t border-b border-slate-200 dark:border-gray-800">
+          {t.features.items.map((feature, index) => (
+            <li key={feature.title} className="py-6 flex gap-4 sm:gap-6">
+              <span className="text-sm font-semibold tabular-nums text-cyan-700 dark:text-cyan-400 pt-0.5 shrink-0">
+                0{index + 1}
+              </span>
+              <div>
+                <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {feature.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

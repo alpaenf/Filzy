@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import imageCompression from "browser-image-compression";
-import { Download, X, Image, Settings2 } from "lucide-react";
+import { Download, X, Image as ImageIcon, Settings2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
@@ -273,12 +273,14 @@ export default function ImageCompressTool() {
                   </div>
 
                   {/* Remove */}
-                  <button
-                    onClick={() => remove(index)}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+            <button
+              type="button"
+              aria-label={`Remove ${item.original.name}`}
+              onClick={() => remove(index)}
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
                 </div>
               </motion.div>
             ))}
@@ -288,7 +290,7 @@ export default function ImageCompressTool() {
 
       {files.length === 0 && (
         <div className="flex items-center justify-center gap-2 py-8 text-gray-400 dark:text-gray-600">
-          <Image className="w-5 h-5" />
+          <ImageIcon className="w-5 h-5" aria-hidden="true" />
           <span className="text-sm">No images added yet</span>
         </div>
       )}

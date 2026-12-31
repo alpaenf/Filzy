@@ -163,7 +163,7 @@ export default function WordToPdfTool() {
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
           Extracts all text from your <strong>.docx</strong> file and lays it out on A4 PDF pages.
-          Images, tables, and complex formatting are simplified to plain text — processed entirely in your browser.
+          Images, tables, and complex formatting are simplified to plain text. Processed in your browser.
         </p>
       </div>
 

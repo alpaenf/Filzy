@@ -1,281 +1,160 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import { Sun, Moon, Menu, X, Sparkles } from "lucide-react";
+import { Sun, Moon, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+
+const emptySubscribe = () => () => {};
 
 export default function Navbar() {
   const { setTheme, resolvedTheme } = useTheme();
   const { locale, setLocale, t } = useLanguage();
-  const [mounted, setMounted] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
-
-  // Scroll progress bar
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    setMounted(true);
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const isDark = resolvedTheme === "dark";
 
   const navLinks = [
     { label: t.nav.tools, href: "/#tools" },
-    { label: t.nav.features, href: "/#features" },
+    { label: t.nav.howItWorks, href: "/#how-it-runs" },
     { label: t.nav.about, href: "/#about" },
   ];
 
   return (
-    <>
-      {/* Scroll progress bar */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-cyan-400 via-sky-500 to-violet-500"
-      />
-
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-1"
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+      <nav
+        aria-label="Primary"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
       >
-        <motion.nav
-          animate={
-            scrolled
-              ? { boxShadow: "0 4px 30px rgba(0,0,0,0.08)" }
-              : { boxShadow: "0 0px 0px rgba(0,0,0,0)" }
-          }
-          transition={{ duration: 0.3 }}
-          className={cn(
-            "max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between rounded-2xl transition-colors duration-300",
-            scrolled
-              ? "bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-gray-700/70"
-              : "bg-white/60 dark:bg-gray-900/60 backdrop-blur-md border border-slate-200/50 dark:border-gray-700/40"
-          )}
+        <Link
+          href="/"
+          className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 min-h-[44px] inline-flex items-center"
         >
-          {/* ── Logo ── */}
-          <Link href="/" className="flex items-center gap-2 group relative">
-            <motion.span
-              className="text-xl font-bold text-gray-900 dark:text-white tracking-tight"
-              whileHover="hover"
-            >
-              Fil
-              <motion.span
-                className="relative inline-block"
-                variants={{
-                  hover: { color: "#06b6d4" },
-                }}
-                transition={{ duration: 0.2 }}
-              >
-                zy
-                {/* shimmer sweep */}
-                <motion.span
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/70 to-transparent dark:via-white/20 skew-x-[-20deg]"
-                  initial={{ x: "-120%" }}
-                  whileHover={{ x: "200%" }}
-                  transition={{ duration: 0.5, ease: "easeInOut" }}
-                />
-              </motion.span>
-            </motion.span>
-            {/* subtle glow dot */}
-            <motion.span
-              className="w-1.5 h-1.5 rounded-full bg-cyan-500"
-              animate={{ scale: [1, 1.35, 1], opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </Link>
+          Fil<span className="text-cyan-700 dark:text-cyan-400">zy</span>
+        </Link>
 
-          {/* ── Desktop nav ── */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link, i) => (
-              <motion.div
-                key={link.label}
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.15 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                className="relative"
-                onHoverStart={() => setHoveredLink(link.label)}
-                onHoverEnd={() => setHoveredLink(null)}
-              >
-                {/* hover pill bg */}
-                {hoveredLink === link.label && (
-                  <motion.span
-                    layoutId="navPill"
-                    className="absolute inset-0 rounded-xl bg-slate-100 dark:bg-gray-800"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  />
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="min-h-[44px] inline-flex items-center px-4 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors rounded-lg"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {mounted && (
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label={t.nav.toggleTheme}
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Moon className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+
+          <div
+            role="group"
+            aria-label={t.nav.switchLang}
+            className="flex items-center rounded-lg border border-slate-300 dark:border-gray-700 p-0.5"
+          >
+            {(["id", "en"] as const).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                aria-pressed={locale === lang}
+                onClick={() => setLocale(lang)}
+                className={cn(
+                  "min-w-[40px] min-h-[36px] px-2.5 text-xs font-semibold uppercase rounded-md transition-colors",
+                  locale === lang
+                    ? "bg-cyan-700 text-white dark:bg-cyan-400 dark:text-cyan-950"
+                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-gray-800"
                 )}
-                <Link
-                  href={link.href}
-                  className="relative z-10 block px-4 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-150"
-                >
-                  {link.label}
-                </Link>
-              </motion.div>
+              >
+                {lang}
+              </button>
             ))}
           </div>
 
-          {/* ── Right actions ── */}
-          <div className="flex items-center gap-2">
-            {/* Theme toggle */}
-            {mounted && (
-              <motion.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.88 }}
-                onClick={() => setTheme(isDark ? "light" : "dark")}
-                className="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors duration-150"
-                aria-label="Toggle dark mode"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={isDark ? "sun" : "moon"}
-                    initial={{ opacity: 0, rotate: -40, scale: 0.6 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotate: 40, scale: 0.6 }}
-                    transition={{ duration: 0.22, ease: "easeOut" }}
-                  >
-                    {isDark ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
-                  </motion.div>
-                </AnimatePresence>
-              </motion.button>
+          <Link
+            href="/#tools"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg text-sm font-semibold bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-400 dark:text-cyan-950 dark:hover:bg-cyan-300 transition-colors"
+          >
+            {t.nav.browseTools}
+          </Link>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? t.nav.closeMenu : t.nav.menu}
+            className="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            {mobileOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
             )}
+          </button>
+        </div>
+      </nav>
 
-            {/* Language toggle — sliding pill */}
-            <div className="relative flex items-center rounded-xl border border-slate-200 dark:border-gray-700 overflow-hidden p-0.5 gap-0.5">
-              {(["id", "en"] as const).map((lang) => (
-                <button
-                  key={lang}
-                  onClick={() => setLocale(lang)}
-                  className="relative z-10 px-2.5 py-1 text-xs font-semibold uppercase transition-colors duration-200"
-                  style={{
-                    color: locale === lang ? "#fff" : undefined,
-                  }}
-                >
-                  {locale === lang && (
-                    <motion.span
-                      layoutId="langPill"
-                      className="absolute inset-0 rounded-lg bg-cyan-500"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className={cn("relative z-10", locale !== lang && "text-gray-500 dark:text-gray-400")}>
-                    {lang}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Get Started CTA */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.45, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden sm:block"
-            >
-              <Link href="/#tools">
-                <motion.span
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white overflow-hidden cursor-pointer"
-                  style={{
-                    background: "linear-gradient(135deg, #22d3ee 0%, #0ea5e9 50%, #7c3aed 100%)",
-                  }}
-                >
-                  {/* shimmer overlay */}
-                  <motion.span
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-[-20deg]"
-                    animate={{ x: ["-120%", "220%"] }}
-                    transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 1.5, ease: "easeInOut" }}
-                  />
-                  <Sparkles className="w-3.5 h-3.5 relative z-10" />
-                  <span className="relative z-10">{t.nav.getStarted}</span>
-                </motion.span>
+      {mobileOpen && (
+        <div
+          id="mobile-nav-menu"
+          className="md:hidden border-t border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-3"
+        >
+          <div className="flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] flex items-center px-3 rounded-lg text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                {link.label}
               </Link>
-            </motion.div>
-
-            {/* Mobile menu button */}
-            <motion.button
-              whileTap={{ scale: 0.88 }}
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+            ))}
+            <Link
+              href="/#tools"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 min-h-[44px] flex items-center justify-center rounded-lg text-sm font-semibold bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-400 dark:text-cyan-950 dark:hover:bg-cyan-300 transition-colors"
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={mobileOpen ? "close" : "open"}
-                  initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                </motion.div>
-              </AnimatePresence>
-            </motion.button>
+              {t.nav.browseTools}
+            </Link>
           </div>
-        </motion.nav>
-
-        {/* ── Mobile menu ── */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0, y: -6 }}
-              animate={{ height: "auto", opacity: 1, y: 0 }}
-              exit={{ height: 0, opacity: 0, y: -6 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden overflow-hidden rounded-2xl mt-1.5 border border-slate-200 dark:border-gray-700 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-lg"
-            >
-              <div className="px-4 py-4 flex flex-col gap-1">
-                {navLinks.map((link, i) => (
-                  <motion.div
-                    key={link.label}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.06, duration: 0.25, ease: "easeOut" }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-sky-500 dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-gray-800 transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </motion.div>
-                ))}
-                {/* Mobile CTA */}
-                <motion.div
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: navLinks.length * 0.06 + 0.04, duration: 0.25 }}
-                  className="mt-2 pt-3 border-t border-slate-100 dark:border-gray-800"
-                >
-                  <Link
-                    href="/#tools"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold text-white"
-                    style={{ background: "linear-gradient(135deg, #22d3ee 0%, #0ea5e9 50%, #7c3aed 100%)" }}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    {t.nav.getStarted}
-                  </Link>
-                </motion.div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.header>
-    </>
+        </div>
+      )}
+    </header>
   );
 }

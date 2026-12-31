@@ -4,7 +4,7 @@ import { FilePlus2 } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Merge PDF Files — Filzy",
+  title: "Merge PDF Files: Filzy",
   description: "Combine multiple PDF files into one. Browser-only, no uploads.",
 };
 

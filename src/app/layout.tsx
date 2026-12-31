@@ -8,26 +8,26 @@ import Footer from "@/components/Footer";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Filzy — Smart File Tools",
+  title: "Filzy: Alat File di Browser",
   description:
-    "Compress, convert, merge, split, and process files directly in your browser. No uploads to servers. 100% private and free.",
+    "Kompres, konversi, gabung, pisah, dan olah file langsung di browser tanpa unggah ke server.",
   keywords: [
+    "alat file",
+    "kompres gambar",
+    "gabung pdf",
+    "hapus background",
+    "konversi file",
     "file tools",
-    "image compress",
-    "pdf merge",
-    "background removal",
-    "file converter",
-    "online tools",
   ],
   openGraph: {
-    title: "Filzy — Smart File Tools",
-    description: "Process files directly in your browser. No uploads. 100% private.",
+    title: "Filzy: Alat File di Browser",
+    description: "Olah gambar, PDF, dokumen, dan video langsung di browser tanpa unggah ke server.",
     type: "website",
   },
 };
@@ -38,11 +38,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${poppins.variable} font-[var(--font-poppins)] antialiased`}>
+    <html lang="id" suppressHydrationWarning>
+      <body className={`${poppins.variable} font-sans antialiased`}>
         <ThemeProvider>
           <LanguageProvider>
-            <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-gray-950 transition-colors duration-300">
+            <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-slate-50 transition-colors duration-200">
               <Navbar />
               <main className="flex-1">{children}</main>
               <Footer />

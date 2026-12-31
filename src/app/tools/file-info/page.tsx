@@ -4,7 +4,7 @@ import { BarChart3 } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "File Info & Size Converter — Filzy",
+  title: "File Info & Size Converter: Filzy",
   description: "View detailed file metadata and convert between file size units.",
 };
 

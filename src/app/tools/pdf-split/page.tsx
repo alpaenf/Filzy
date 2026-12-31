@@ -4,7 +4,7 @@ import { Scissors } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Split PDF — Filzy",
+  title: "Split PDF: Filzy",
   description: "Split a PDF into individual pages or custom ranges in your browser.",
 };
 

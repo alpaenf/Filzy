@@ -4,7 +4,7 @@ import { Minimize2 } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Compress & Resize Images — Filzy",
+  title: "Compress & Resize Images: Filzy",
   description: "Compress JPG, PNG, WEBP images directly in your browser without uploading.",
 };
 

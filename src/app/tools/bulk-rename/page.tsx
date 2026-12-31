@@ -4,7 +4,7 @@ import { PenLine } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Bulk Rename Files — Filzy",
+  title: "Bulk Rename Files: Filzy",
   description: "Rename multiple files using patterns, prefixes, suffixes, and numbering.",
 };
 

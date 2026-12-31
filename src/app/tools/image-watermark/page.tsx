@@ -4,8 +4,8 @@ import { Stamp } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Image Watermark — Filzy",
-  description: "Add custom text watermarks to your images. Control position, opacity, size, rotation, and color. No uploads — all local.",
+  title: "Image Watermark: Filzy",
+  description: "Add custom text watermarks to your images. Control position, opacity, size, rotation, and color locally in your browser.",
 };
 
 export default function ImageWatermarkPage() {

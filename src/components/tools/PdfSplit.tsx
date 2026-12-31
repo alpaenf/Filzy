@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
-import { Download, FileText, Scissors, CheckCircle2 } from "lucide-react";
+import { FileText, Scissors, CheckCircle2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -159,7 +159,7 @@ export default function PdfSplitTool() {
             {status === "done" ? (
               <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Split complete — ZIP file downloaded!
+                Split complete. ZIP file downloaded.
               </p>
             ) : (
               <Button onClick={split} loading={status === "processing"} icon={<Scissors className="w-4 h-4" />}>

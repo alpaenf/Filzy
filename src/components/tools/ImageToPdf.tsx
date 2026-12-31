@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X, ChevronUp, ChevronDown, FileDown, Loader2, Plus } from "lucide-react";
+import { X, ChevronUp, ChevronDown, FileDown, Loader2, Plus } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
@@ -83,12 +83,6 @@ export default function ImageToPdfTool() {
   const [converting, setConverting] = useState(false);
   const addMoreRef = useRef<HTMLInputElement>(null);
 
-  const addMoreFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    handleFiles(Array.from(e.target.files));
-    e.target.value = "";
-  };
-
   const handleFiles = useCallback((files: File[]) => {
     const imageFiles = files.filter((f) => f.type.startsWith("image/"));
     const newItems: ImageItem[] = imageFiles.map((f) => ({
@@ -98,6 +92,12 @@ export default function ImageToPdfTool() {
     }));
     setImages((prev) => [...prev, ...newItems]);
   }, []);
+
+  const addMoreFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    handleFiles(Array.from(e.target.files));
+    e.target.value = "";
+  };
 
   const remove = (id: string) => {
     setImages((prev) => {

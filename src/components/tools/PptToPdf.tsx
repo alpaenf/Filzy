@@ -188,7 +188,7 @@ export default function PptToPdfTool() {
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
           Extracts text from each slide in your <strong>.pptx</strong> file and renders them as PDF pages (widescreen 16:9).
-          Images and media are substituted with a placeholder — processed entirely in your browser.
+          Images and media are substituted with a placeholder. Processed in your browser.
         </p>
       </div>
 

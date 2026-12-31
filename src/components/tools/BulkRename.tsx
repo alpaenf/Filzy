@@ -6,7 +6,7 @@ import JSZip from "jszip";
 import { Download, X, FileText, Settings2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
-import { formatFileSize, getFileExtension, downloadBlob } from "@/lib/utils";
+import { getFileExtension, downloadBlob } from "@/lib/utils";
 
 interface RenameItem {
   original: File;
@@ -89,43 +89,47 @@ export default function BulkRenameTool() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Prefix</label>
+            <label htmlFor="rename-prefix" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Prefix</label>
             <input
+              id="rename-prefix"
               type="text"
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}
               placeholder="e.g. project_"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-base sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Suffix (before extension)</label>
+            <label htmlFor="rename-suffix" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Suffix (before extension)</label>
             <input
+              id="rename-suffix"
               type="text"
               value={suffix}
               onChange={(e) => setSuffix(e.target.value)}
               placeholder="e.g. _final"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-base sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Find text</label>
+            <label htmlFor="rename-find" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Find text</label>
             <input
+              id="rename-find"
               type="text"
               value={findText}
               onChange={(e) => setFindText(e.target.value)}
               placeholder="text to find"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-base sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Replace with</label>
+            <label htmlFor="rename-replace" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Replace with</label>
             <input
+              id="rename-replace"
               type="text"
               value={replaceText}
               onChange={(e) => setReplaceText(e.target.value)}
               placeholder="replacement text"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800 text-base sm:text-sm text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -204,8 +208,13 @@ export default function BulkRenameTool() {
                   </div>
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     <span className="font-medium text-gray-900 dark:text-white truncate">{item.newName}</span>
-                    <button onClick={() => remove(index)} className="opacity-0 group-hover:opacity-100 p-1 rounded-lg text-gray-400 hover:text-red-500 transition-all shrink-0">
-                      <X className="w-3.5 h-3.5" />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.original.name}`}
+                      onClick={() => remove(index)}
+                      className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 transition-colors shrink-0"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </motion.div>

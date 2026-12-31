@@ -5,22 +5,24 @@ import { ArrowLeft, SearchX } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4">
+    <div className="min-h-[65vh] flex items-center justify-center px-4">
       <div className="text-center max-w-md">
-        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-100 to-violet-100 dark:from-sky-900/40 dark:to-violet-900/40 flex items-center justify-center mx-auto mb-6">
-          <SearchX className="w-10 h-10 text-sky-500" />
+        <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-gray-800 text-cyan-700 dark:text-cyan-400 flex items-center justify-center mx-auto mb-6">
+          <SearchX className="w-8 h-8" aria-hidden="true" />
         </div>
-        <h1 className="text-6xl font-bold text-gray-900 dark:text-white mb-3">404</h1>
-        <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Page not found</h2>
-        <p className="text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
-          The page you&apos;re looking for doesn&apos;t exist or was moved.
+        <h1 className="text-5xl font-bold text-slate-900 dark:text-slate-50 mb-3">404</h1>
+        <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200 mb-3">
+          Halaman tidak ditemukan
+        </h2>
+        <p className="text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+          Halaman yang kamu cari tidak ada atau sudah dipindahkan.
         </p>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-semibold bg-gradient-to-r from-sky-500 to-violet-600 text-white shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-shadow"
+          className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-lg font-semibold bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-400 dark:text-cyan-950 dark:hover:bg-cyan-300 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          Kembali ke Beranda
         </Link>
       </div>
     </div>

@@ -7,6 +7,7 @@ import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { loadPdfJs } from "@/lib/pdf";
 
 interface PdfEntry {
   file: File;
@@ -34,9 +35,7 @@ export default function PdfToWordTool() {
     );
 
     try {
-      // Dynamic import to avoid SSR issues
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+      const pdfjsLib = await loadPdfJs();
 
       const { Document, Paragraph, TextRun, HeadingLevel, Packer, AlignmentType } = await import("docx");
 
@@ -82,7 +81,7 @@ export default function PdfToWordTool() {
             new Paragraph({
               children: [
                 new TextRun({
-                  text: `— Page ${pageNum} —`,
+                  text: `Page ${pageNum}`,
                   bold: true,
                   color: "888888",
                 }),
@@ -153,7 +152,7 @@ export default function PdfToWordTool() {
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
           Extracts all text content from your PDF page by page and builds a structured <strong>.docx</strong> file.
-          Complex layouts (tables, images, columns) will be linearised as plain paragraphs — processed entirely in your browser.
+          Complex layouts (tables, images, columns) will be linearized as plain paragraphs in your browser.
         </p>
       </div>
 
@@ -214,10 +213,12 @@ export default function PdfToWordTool() {
                   <Button size="sm" variant="secondary" onClick={() => convert(index)}>Retry</Button>
                 )}
                 <button
+                  type="button"
+                  aria-label={`Remove ${entry.file.name}`}
                   onClick={() => remove(index)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -3,7 +3,8 @@
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
+import { fetchFile } from "@ffmpeg/util";
+import { ensureFFmpegLoaded } from "@/lib/ffmpeg";
 import { Download, X, Settings2, Clapperboard, Loader2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -21,8 +22,6 @@ interface VideoEntry {
   error?: string;
 }
 
-const FFMPEG_CORE_BASE = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-
 export default function VideoToGifTool() {
   const [entries, setEntries] = useState<VideoEntry[]>([]);
   const [fps, setFps] = useState(10);
@@ -30,19 +29,12 @@ export default function VideoToGifTool() {
   const [startSec, setStartSec] = useState(0);
   const [durationSec, setDurationSec] = useState(5);
   const ffmpegRef = useRef<FFmpeg | null>(null);
-  const [ffmpegLoaded, setFfmpegLoaded] = useState(false);
 
   const getFFmpeg = useCallback(async (): Promise<FFmpeg> => {
-    if (ffmpegRef.current && ffmpegLoaded) return ffmpegRef.current;
-    const ffmpeg = new FFmpeg();
+    const ffmpeg = await ensureFFmpegLoaded(ffmpegRef.current);
     ffmpegRef.current = ffmpeg;
-    await ffmpeg.load({
-      coreURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, "text/javascript"),
-      wasmURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, "application/wasm"),
-    });
-    setFfmpegLoaded(true);
     return ffmpeg;
-  }, [ffmpegLoaded]);
+  }, []);
 
   const handleFiles = useCallback((newFiles: File[]) => {
     const videoFiles = newFiles.filter((f) => f.type.startsWith("video/") || /\.(mp4|webm|mov|avi|mkv)$/i.test(f.name));
@@ -61,20 +53,23 @@ export default function VideoToGifTool() {
         prev.map((e, i) => (i === index ? { ...e, status: "loading-ffmpeg", progress: 0, error: undefined } : e))
       );
 
+      let ffmpeg: FFmpeg | null = null;
+      const onProgress = ({ progress }: { progress: number }) => {
+        setEntries((prev) =>
+          prev.map((e, i) =>
+            i === index ? { ...e, progress: Math.min(95, Math.round(progress * 100)) } : e
+          )
+        );
+      };
+
       try {
-        const ffmpeg = await getFFmpeg();
+        ffmpeg = await getFFmpeg();
 
         setEntries((prev) =>
           prev.map((e, i) => (i === index ? { ...e, status: "processing", progress: 5 } : e))
         );
 
-        ffmpeg.on("progress", ({ progress }) => {
-          setEntries((prev) =>
-            prev.map((e, i) =>
-              i === index ? { ...e, progress: Math.min(95, Math.round(progress * 100)) } : e
-            )
-          );
-        });
+        ffmpeg.on("progress", onProgress);
 
         const entry = entries[index];
         const ext = entry.file.name.split(".").pop() || "mp4";
@@ -105,6 +100,8 @@ export default function VideoToGifTool() {
         setEntries((prev) =>
           prev.map((e, i) => (i === index ? { ...e, status: "error", progress: 0, error: message } : e))
         );
+      } finally {
+        ffmpeg?.off("progress", onProgress);
       }
     },
     [entries, getFFmpeg, fps, width, startSec, durationSec]

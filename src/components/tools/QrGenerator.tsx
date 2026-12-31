@@ -172,7 +172,7 @@ export default function QrGeneratorTool() {
         </div>
       </div>
 
-      {/* Preview — canvas always in DOM so ref is stable; hidden via CSS when not needed */}
+      {/* Preview: keep canvas mounted so the ref stays valid */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: generated ? 1 : 0, y: generated ? 0 : 10 }}
@@ -180,7 +180,7 @@ export default function QrGeneratorTool() {
       >
         <p className="text-sm font-medium text-gray-900 dark:text-white self-start">Preview</p>
 
-        {/* Single canvas — always mounted, ref always valid */}
+        {/* Single canvas kept mounted for a valid ref */}
         <canvas
           ref={canvasRef}
           className={`rounded-xl shadow-md max-w-full ${format !== "png" ? "hidden" : ""}`}

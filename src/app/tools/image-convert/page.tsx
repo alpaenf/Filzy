@@ -4,7 +4,7 @@ import { ArrowLeftRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Convert Image Format — Filzy",
+  title: "Convert Image Format: Filzy",
   description: "Convert images between JPG, PNG, and WEBP formats in your browser.",
 };
 

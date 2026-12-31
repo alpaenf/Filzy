@@ -7,6 +7,7 @@ import DropZone from "@/components/ui/DropZone";
 import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { formatFileSize, downloadBlob } from "@/lib/utils";
+import { loadPdfJs } from "@/lib/pdf";
 
 type CompressionMode = "raster" | "repack";
 
@@ -52,7 +53,7 @@ export default function PdfCompressTool() {
         const arrayBuffer = await file.arrayBuffer();
 
         if (mode === "repack") {
-          // ── Repack mode: strip metadata + use object streams ──
+          // Repack mode: strip metadata and use object streams
           const { PDFDocument } = await import("pdf-lib");
           setEntries((prev) => prev.map((e, i) => (i === index ? { ...e, progress: 30 } : e)));
           const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
@@ -66,9 +67,8 @@ export default function PdfCompressTool() {
             )
           );
         } else {
-          // ── Raster mode: render each page → JPEG → new PDF ──
-          const pdfjsLib = await import("pdfjs-dist");
-          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+          // Raster mode: render each page to JPEG in a new PDF
+          const pdfjsLib = await loadPdfJs();
           const { PDFDocument } = await import("pdf-lib");
 
           const preset = QUALITY_PRESETS[qualityIdx];
@@ -157,8 +157,8 @@ export default function PdfCompressTool() {
                   : "border-slate-200 dark:border-gray-700 hover:border-cyan-300"
               }`}
             >
-              <p className={`text-sm font-semibold ${mode === m ? "text-cyan-600 dark:text-cyan-400" : "text-gray-800 dark:text-gray-200"}`}>
-                {m === "raster" ? "🖼 Raster (Max Compression)" : "📦 Repack (Lossless)"}
+              <p className={`text-sm font-semibold ${mode === m ? "text-cyan-700 dark:text-cyan-400" : "text-slate-800 dark:text-slate-200"}`}>
+                {m === "raster" ? "Raster (Max Compression)" : "Repack (Lossless)"}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {m === "raster"
@@ -193,7 +193,7 @@ export default function PdfCompressTool() {
         {mode === "raster" && (
           <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-800">
             <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
-            Raster mode converts text to images — the resulting PDF won&apos;t have selectable/searchable text.
+            Raster mode converts text to images, so the resulting PDF will not have selectable or searchable text.
           </div>
         )}
       </div>
@@ -258,8 +258,13 @@ export default function PdfCompressTool() {
                 {entry.status === "error" && (
                   <Button size="sm" variant="secondary" onClick={() => compress(index)}>Retry</Button>
                 )}
-                <button onClick={() => remove(index)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors">
-                  <X className="w-4 h-4" />
+                <button
+                  type="button"
+                  aria-label={`Remove ${entry.file.name}`}
+                  onClick={() => remove(index)}
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>

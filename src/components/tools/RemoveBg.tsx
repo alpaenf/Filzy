@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Sparkles, X, Info } from "lucide-react";
+import { Download, Eraser, X, Info } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
@@ -149,28 +149,16 @@ export default function RemoveBgTool() {
 
   return (
     <div className="space-y-6">
-      {/* Info banner */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-start gap-3 p-4 rounded-2xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800"
-      >
-        <Sparkles className="w-5 h-5 text-violet-500 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800">
+        <Info className="w-5 h-5 text-cyan-700 dark:text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
-          <p className="font-semibold text-violet-700 dark:text-violet-400 mb-0.5">Runs entirely in your browser</p>
-          <p className="text-violet-600/80 dark:text-violet-500">
-            The AI model is downloaded once and runs locally. Your images are never sent to any server.
-            First use may take 30–60s to load the model.
+          <p className="font-semibold text-slate-900 dark:text-slate-100 mb-0.5">
+            Runs locally after model download
+          </p>
+          <p className="text-slate-600 dark:text-slate-400">
+            Your images stay in this browser tab. On first use, the ONNX model (~50 MB) is fetched from CDN, which may take 30 to 60 seconds.
           </p>
         </div>
-      </motion.div>
-
-      {/* Notice about model size */}
-      <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-        <Info className="w-4 h-4 text-amber-500 shrink-0" />
-        <p className="text-xs text-amber-600 dark:text-amber-400">
-          The AI model (~50MB) is fetched from CDN on first use. Subsequent uses are instant.
-        </p>
       </div>
 
       {/* DropZone */}
@@ -233,10 +221,12 @@ export default function RemoveBgTool() {
               {/* Remove btn */}
               {item.status !== "processing" && item.status !== "loading-model" && (
                 <button
+                  type="button"
+                  aria-label={`Remove ${item.original.name}`}
                   onClick={() => remove(index)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
+                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -269,8 +259,8 @@ export default function RemoveBgTool() {
                   <Button
                     size="sm"
                     onClick={() => processItem(index)}
-                    icon={<Sparkles className="w-3.5 h-3.5" />}
-                    className="bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md shadow-violet-500/20 w-full sm:w-auto justify-center"
+                    icon={<Eraser className="w-3.5 h-3.5" />}
+                    className="w-full sm:w-auto justify-center"
                   >
                     Remove Background
                   </Button>

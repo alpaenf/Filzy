@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Upload, FileUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DropZoneProps {
   onFiles: (files: File[]) => void;
@@ -19,11 +19,12 @@ export default function DropZone({
   onFiles,
   accept = "*/*",
   multiple = false,
-  label = "Drop files here",
-  sublabel = "or click to browse",
+  label,
+  sublabel,
   className,
   disabled = false,
 }: DropZoneProps) {
+  const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
@@ -71,11 +72,11 @@ export default function DropZone({
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       className={cn(
-        "relative flex flex-col items-center justify-center gap-3 p-10 rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-200 select-none",
+        "relative flex flex-col items-center justify-center gap-3 p-8 sm:p-10 rounded-xl border-2 border-dashed transition-colors duration-150 select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-700 dark:focus-within:outline-cyan-400",
         isDragging
-          ? "border-sky-400 bg-sky-50 dark:bg-sky-950/30 scale-[1.01]"
-          : "border-slate-300 dark:border-gray-600 bg-slate-50 dark:bg-gray-800/50 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/20",
-        disabled && "opacity-50 cursor-not-allowed",
+          ? "border-cyan-700 bg-cyan-50 dark:border-cyan-400 dark:bg-cyan-950/30"
+          : "border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 hover:border-cyan-700 dark:hover:border-cyan-400",
+        disabled && "opacity-50",
         className
       )}
     >
@@ -88,34 +89,27 @@ export default function DropZone({
         className="sr-only"
       />
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={isDragging ? "dragging" : "idle"}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className={cn(
-            "w-14 h-14 rounded-2xl flex items-center justify-center",
-            isDragging
-              ? "bg-sky-100 dark:bg-sky-900/50"
-              : "bg-slate-100 dark:bg-gray-700"
-          )}
-        >
-          {isDragging ? (
-            <FileUp className="w-7 h-7 text-sky-500" />
-          ) : (
-            <Upload className="w-7 h-7 text-slate-400 dark:text-gray-400" />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      <div
+        className={cn(
+          "w-12 h-12 rounded-lg flex items-center justify-center",
+          isDragging
+            ? "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-200"
+            : "bg-slate-100 text-slate-600 dark:bg-gray-800 dark:text-slate-300"
+        )}
+      >
+        {isDragging ? (
+          <FileUp className="w-6 h-6" aria-hidden="true" />
+        ) : (
+          <Upload className="w-6 h-6" aria-hidden="true" />
+        )}
+      </div>
 
       <div className="text-center">
-        <p className={cn("font-semibold text-base", isDragging ? "text-sky-600 dark:text-sky-400" : "text-gray-700 dark:text-gray-200")}>
-          {isDragging ? "Release to upload" : label}
+        <p className={cn("font-semibold text-base", isDragging ? "text-cyan-800 dark:text-cyan-300" : "text-slate-800 dark:text-slate-100")}>
+          {isDragging ? t.dropzone.dragActive : (label ?? t.dropzone.dragActive)}
         </p>
         {!isDragging && (
-          <p className="text-sm text-gray-400 dark:text-gray-500 mt-0.5">{sublabel}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{sublabel ?? t.dropzone.or}</p>
         )}
       </div>
     </label>

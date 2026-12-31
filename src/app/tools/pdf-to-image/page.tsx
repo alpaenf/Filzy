@@ -4,7 +4,7 @@ import { FileImage } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "PDF to Image — Filzy",
+  title: "PDF to Image: Filzy",
   description: "Convert PDF pages to high-quality JPEG or PNG images. Browser-only, no uploads.",
 };
 

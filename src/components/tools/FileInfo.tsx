@@ -63,10 +63,10 @@ export default function FileInfoTool() {
 
   const convertedValue = () => {
     const num = parseFloat(inputValue);
-    if (isNaN(num)) return "—";
+    if (isNaN(num)) return "-";
     const fromIdx = UNITS.indexOf(fromUnit);
     const toIdx = UNITS.indexOf(toUnit);
-    if (fromIdx < 0 || toIdx < 0) return "—";
+    if (fromIdx < 0 || toIdx < 0) return "-";
     const bytes = num * Math.pow(1024, fromIdx);
     const result = bytes / Math.pow(1024, toIdx);
     return result < 0.001 ? result.toExponential(3) : Number(result.toPrecision(6)).toString();
@@ -137,14 +137,19 @@ export default function FileInfoTool() {
                 <p className="font-semibold text-gray-900 dark:text-white">{detail.file.name}</p>
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">{formatFileSize(detail.file.size)}</p>
               </div>
-              <button onClick={() => remove(index)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 transition-colors shrink-0">
-                <X className="w-4 h-4" />
+              <button
+                type="button"
+                aria-label={`Remove ${detail.file.name}`}
+                onClick={() => remove(index)}
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {[
-                { label: "Extension", value: detail.extension.toUpperCase() || "—" },
+                { label: "Extension", value: detail.extension.toUpperCase() || "-" },
                 { label: "MIME Type", value: detail.mimeType || "unknown" },
                 { label: "Size (bytes)", value: detail.file.size.toLocaleString() },
                 { label: "Size (KB)", value: sizeInUnit(detail.file.size, "KB") + " KB" },

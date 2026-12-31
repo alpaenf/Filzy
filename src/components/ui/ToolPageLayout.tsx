@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ToolPageLayoutProps {
   title: string;
   description: string;
   icon: React.ReactNode;
-  gradient: string;
+  gradient?: string;
   children: React.ReactNode;
 }
 
@@ -16,55 +16,34 @@ export default function ToolPageLayout({
   title,
   description,
   icon,
-  gradient,
   children,
 }: ToolPageLayoutProps) {
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-950">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-        {/* Back button */}
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 mb-8 transition-colors group"
-          >
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Back to all tools
-          </Link>
-        </motion.div>
+  const { t } = useLanguage();
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="flex items-start gap-4 mb-8"
+  return (
+    <div className="bg-slate-50 dark:bg-gray-950">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <Link
+          href="/#tools"
+          className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 mb-6 transition-colors"
         >
-          <div
-            className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br ${gradient} shadow-lg`}
-          >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          {t.common.back}
+        </Link>
+
+        <header className="flex items-start gap-4 mb-8 pb-6 border-b border-slate-200 dark:border-gray-800">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-cyan-700 text-white dark:bg-cyan-400 dark:text-cyan-950">
             {icon}
           </div>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-1">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 mb-1.5">
               {title}
             </h1>
-            <p className="text-gray-500 dark:text-gray-400">{description}</p>
+            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{description}</p>
           </div>
-        </motion.div>
+        </header>
 
-        {/* Main content */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
-          {children}
-        </motion.div>
+        {children}
       </div>
     </div>
   );

@@ -2,11 +2,12 @@
 
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, FileImage, Loader2, CheckCircle2, Package } from "lucide-react";
+import { Download, FileImage, CheckCircle2, Package } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
 import { downloadBlob } from "@/lib/utils";
+import { loadPdfJs } from "@/lib/pdf";
 
 type OutputFormat = "jpeg" | "png";
 
@@ -42,8 +43,7 @@ export default function PdfToImageTool() {
     setPages([]);
 
     try {
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+      const pdfjsLib = await loadPdfJs();
 
       const arrayBuffer = await pdfFile.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -272,44 +272,45 @@ export default function PdfToImageTool() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {pages.map((page) => (
-                <motion.div
+                <div
                   key={page.pageNum}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className={`relative rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
+                  className={`relative rounded-xl overflow-hidden border-2 transition-colors ${
                     page.selected
-                      ? "border-sky-500 shadow-md shadow-sky-500/20"
-                      : "border-slate-200 dark:border-gray-700 opacity-60"
+                      ? "border-cyan-700 dark:border-cyan-400"
+                      : "border-slate-200 dark:border-gray-700 opacity-70"
                   }`}
-                  onClick={() => toggleSelect(page.pageNum)}
                 >
-                  <img
-                    src={page.dataUrl}
-                    alt={`Page ${page.pageNum}`}
-                    className="w-full aspect-[3/4] object-contain bg-white"
-                  />
-                  {/* Page number badge */}
-                  <div className="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[10px] font-medium px-1.5 py-0.5 rounded-md">
-                    p.{page.pageNum}
-                  </div>
-                  {/* Checkmark */}
-                  {page.selected && (
-                    <div className="absolute top-1.5 right-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-sky-500 bg-white rounded-full" />
-                    </div>
-                  )}
-                  {/* Download single */}
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      downloadOne(page);
-                    }}
-                    className="absolute top-1.5 left-1.5 p-1 bg-black/50 hover:bg-black/70 rounded-lg text-white transition-colors"
-                    title="Download this page"
+                    type="button"
+                    aria-pressed={page.selected}
+                    aria-label={`${page.selected ? "Deselect" : "Select"} page ${page.pageNum}`}
+                    onClick={() => toggleSelect(page.pageNum)}
+                    className="block w-full bg-white text-left"
                   >
-                    <Download className="w-3 h-3" />
+                    <img
+                      src={page.dataUrl}
+                      alt={`Page ${page.pageNum}`}
+                      className="w-full aspect-[3/4] object-contain bg-white"
+                    />
+                    <span className="absolute bottom-1.5 left-1.5 bg-slate-900/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
+                      p.{page.pageNum}
+                    </span>
+                    {page.selected && (
+                      <span className="absolute top-1.5 right-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-cyan-700 bg-white rounded-full" aria-hidden="true" />
+                      </span>
+                    )}
                   </button>
-                </motion.div>
+                  <button
+                    type="button"
+                    onClick={() => downloadOne(page)}
+                    className="absolute top-1.5 left-1.5 min-w-[32px] min-h-[32px] inline-flex items-center justify-center bg-slate-900/75 hover:bg-slate-900 rounded-lg text-white transition-colors"
+                    aria-label={`Download page ${page.pageNum}`}
+                    title={`Download page ${page.pageNum}`}
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               ))}
             </div>
           </motion.div>
