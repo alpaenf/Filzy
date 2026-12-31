@@ -15,6 +15,7 @@ interface BgRemovalItem {
   resultUrl?: string;
   status: "idle" | "loading-model" | "processing" | "done" | "error";
   progress: number;
+  stageLabel?: string;
   errorMsg?: string;
 }
 
@@ -56,9 +57,20 @@ export default function RemoveBgTool() {
     });
 
   const processItem = useCallback(async (index: number) => {
+    const file = items[index]?.original;
+    if (!file) return;
+
     setItems((prev) =>
       prev.map((item, i) =>
-        i === index ? { ...item, status: modelLoaded ? "processing" : "loading-model", progress: 0 } : item
+        i === index
+          ? {
+              ...item,
+              status: modelLoaded ? "processing" : "loading-model",
+              progress: 4,
+              stageLabel: modelLoaded ? "Preparing image..." : "Initializing runtime...",
+              errorMsg: undefined,
+            }
+          : item
       )
     );
 
@@ -69,28 +81,74 @@ export default function RemoveBgTool() {
         modelLoadingRef.current = true;
       }
 
-      setItems((prev) =>
-        prev.map((item, i) => (i === index ? { ...item, status: "processing", progress: 10 } : item))
-      );
+      const fetchProgress = new Map<string, { loaded: number; total: number }>();
+      let maxProgress = 4;
 
-      const file = items[index].original;
+      const pushProgress = (
+        nextPct: number,
+        stageLabel: string,
+        nextStatus?: BgRemovalItem["status"]
+      ) => {
+        maxProgress = Math.max(maxProgress, Math.min(99, Math.round(nextPct)));
+        setItems((prev) =>
+          prev.map((item, i) =>
+            i === index
+              ? {
+                  ...item,
+                  status: nextStatus ?? item.status,
+                  progress: maxProgress,
+                  stageLabel,
+                }
+              : item
+          )
+        );
+      };
 
       const rawBlob = await removeBackground(file, {
         progress: (key: string, current: number, total: number) => {
-          if (total > 0) {
-            const pct = Math.round((current / total) * 80) + 10;
-            setItems((prev) =>
-              prev.map((item, i) => (i === index ? { ...item, progress: pct } : item))
+          if (key.startsWith("fetch:")) {
+            if (total > 0) {
+              fetchProgress.set(key, {
+                loaded: Math.min(current, total),
+                total,
+              });
+            }
+
+            let loadedSum = 0;
+            let totalSum = 0;
+            for (const entry of fetchProgress.values()) {
+              loadedSum += entry.loaded;
+              totalSum += entry.total;
+            }
+
+            const ratio = totalSum > 0 ? loadedSum / totalSum : 0;
+            const mapped = 6 + ratio * 54;
+            const assetCount = fetchProgress.size;
+            pushProgress(
+              mapped,
+              assetCount > 1
+                ? `Downloading model assets (${assetCount} files)...`
+                : "Downloading model assets...",
+              "loading-model"
             );
+            return;
+          }
+
+          if (key === "compute:decode") {
+            pushProgress(64, "Decoding image...", "processing");
+          } else if (key === "compute:inference") {
+            pushProgress(74, "Detecting subject...", "processing");
+          } else if (key === "compute:mask") {
+            pushProgress(85, "Refining cutout edges...", "processing");
+          } else if (key === "compute:encode") {
+            const ratio = total > 0 ? current / total : 1;
+            pushProgress(88 + ratio * 5, "Encoding transparent image...", "processing");
           }
         },
         output: { format: "image/png", quality: 1 },
       });
 
-      // Compress PNG → WebP to avoid file size bloat
-      setItems((prev) =>
-        prev.map((item, i) => (i === index ? { ...item, progress: 92 } : item))
-      );
+      pushProgress(95, "Optimizing output as WebP...", "processing");
       const resultBlob = await compressToWebP(rawBlob);
 
       setModelLoaded(true);
@@ -100,7 +158,14 @@ export default function RemoveBgTool() {
       setItems((prev) =>
         prev.map((item, i) =>
           i === index
-            ? { ...item, resultBlob, resultUrl, status: "done", progress: 100 }
+            ? {
+                ...item,
+                resultBlob,
+                resultUrl,
+                status: "done",
+                progress: 100,
+                stageLabel: undefined,
+              }
             : item
         )
       );
@@ -114,6 +179,7 @@ export default function RemoveBgTool() {
                 ...item,
                 status: "error",
                 progress: 0,
+                stageLabel: undefined,
                 errorMsg: "Processing failed. Make sure you're using a modern browser.",
               }
             : item
@@ -137,11 +203,12 @@ export default function RemoveBgTool() {
   };
 
   const getStatusLabel = (item: BgRemovalItem) => {
+    if (item.stageLabel) return item.stageLabel;
     switch (item.status) {
       case "loading-model":
-        return "Loading AI model (first time only)...";
+        return "Loading model assets...";
       case "processing":
-        return item.progress >= 90 ? "Compressing output..." : "Removing background...";
+        return "Removing background...";
       default:
         return "";
     }
@@ -250,6 +317,11 @@ export default function RemoveBgTool() {
                     <ProgressBar
                       value={item.progress}
                       label={getStatusLabel(item)}
+                      detail={
+                        item.status === "loading-model"
+                          ? "First run downloads model once into browser cache"
+                          : undefined
+                      }
                       variant="ai"
                     />
                   </div>

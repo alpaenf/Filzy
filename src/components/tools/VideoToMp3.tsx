@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile } from "@ffmpeg/util";
 import { ensureFFmpegLoaded } from "@/lib/ffmpeg";
-import { Download, X, Settings2, Music, Loader2 } from "lucide-react";
+import { Download, X, Settings2, Music } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
@@ -60,9 +60,11 @@ export default function VideoToMp3Tool() {
 
       let ffmpeg: FFmpeg | null = null;
       const onProgress = ({ progress }: { progress: number }) => {
+        if (!Number.isFinite(progress)) return;
+        const next = Math.max(5, Math.min(95, Math.round(progress * 100)));
         setEntries((prev) =>
           prev.map((e, i) =>
-            i === index ? { ...e, progress: Math.min(95, Math.round(progress * 100)) } : e
+            i === index ? { ...e, progress: Math.max(e.progress, next) } : e
           )
         );
       };
@@ -188,13 +190,21 @@ export default function VideoToMp3Tool() {
                 </p>
 
                 {(entry.status === "loading-ffmpeg" || entry.status === "processing") && (
-                  <div className="mt-2 space-y-1">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      {entry.status === "loading-ffmpeg" ? "Loading FFmpeg engine…" : "Extracting audio…"}
-                    </p>
-                    <ProgressBar value={entry.progress} />
-                  </div>
+                  <ProgressBar
+                    className="mt-3"
+                    value={entry.progress}
+                    indeterminate={entry.status === "loading-ffmpeg"}
+                    label={
+                      entry.status === "loading-ffmpeg"
+                        ? "Loading FFmpeg engine..."
+                        : "Extracting MP3 audio..."
+                    }
+                    detail={
+                      entry.status === "loading-ffmpeg"
+                        ? "First run downloads WebAssembly runtime once"
+                        : undefined
+                    }
+                  />
                 )}
 
                 {entry.status === "error" && (

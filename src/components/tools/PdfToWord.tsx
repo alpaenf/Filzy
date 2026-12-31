@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, FileText, Loader2, X, Settings2 } from "lucide-react";
+import { Download, FileText, X, Settings2 } from "lucide-react";
 import DropZone from "@/components/ui/DropZone";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
@@ -186,12 +186,7 @@ export default function PdfToWordTool() {
                   )}
                 </p>
                 {entry.status === "processing" && (
-                  <div className="mt-2 space-y-1">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" /> Converting…
-                    </p>
-                    <ProgressBar value={entry.progress} />
-                  </div>
+                  <ProgressBar className="mt-3" value={entry.progress} label="Converting to DOCX..." />
                 )}
                 {entry.status === "error" && (
                   <p className="text-xs text-red-500 mt-1">{entry.error}</p>
